@@ -16,6 +16,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2, LogOut } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const SYNC_DEBOUNCE_MS = 2500;
 
@@ -27,6 +37,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   // 런타임 동기화 구독/디바운스 정리용 (Meeting용)
   const unsubscribeRef = useRef<(() => void) | null>(null);
@@ -304,13 +315,25 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
           variant="outline"
           size="sm"
           className="h-8 gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur"
-          onClick={() => supabase.auth.signOut()}
+          onClick={() => setConfirmLogout(true)}
           title={session.user.email || '로그아웃'}
         >
           <LogOut className="w-3.5 h-3.5" />
           로그아웃
         </Button>
       </div>
+      <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>로그아웃할까요?</AlertDialogTitle>
+            <AlertDialogDescription>{session.user.email} 계정에서 로그아웃합니다.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction onClick={() => supabase.auth.signOut()}>로그아웃</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {children}
     </>
   );

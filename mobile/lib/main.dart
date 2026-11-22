@@ -1,279 +1,290 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
-// 실행: flutter run --dart-define-from-file=env.json
-// env.json 키: SUPABASE_URL, SUPABASE_ANON_KEY (웹의 NEXT_PUBLIC_* 값과 동일)
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+import 'recorder.dart';
 
-final supabase = Supabase.instance.client;
+// 앱은 운영 웹을 그대로 띄운다(웹과 100% 동일). 녹음만 앱 자체 기능(recorder.dart). 다른 주소: --dart-define=WEB_URL=...
+const webUrl = String.fromEnvironment(
+  'WEB_URL',
+  defaultValue:
+      'https://meeting-auto-docs-monggles-projects-2bc61c71.vercel.app',
+);
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
-  runApp(const MeetingDocsApp());
-}
+final messenger = GlobalKey<ScaffoldMessengerState>();
 
-class MeetingDocsApp extends StatelessWidget {
-  const MeetingDocsApp({super.key});
+void main() => runApp(
+  MaterialApp(
+    title: 'MeetingDocs',
+    debugShowCheckedModeBanner: false,
+    scaffoldMessengerKey: messenger,
+    theme: ThemeData(
+      colorSchemeSeed: const Color(0xFF2F4F3E),
+      useMaterial3: true,
+    ),
+    home: const WebShell(),
+  ),
+);
+
+class WebShell extends StatefulWidget {
+  const WebShell({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MeetingDocs',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
-      home: StreamBuilder<AuthState>(
-        stream: supabase.auth.onAuthStateChange,
-        builder: (context, _) => supabase.auth.currentSession == null
-            ? const LoginPage()
-            : const DocumentsPage(),
+  State<WebShell> createState() => _WebShellState();
+}
+
+class _WebShellState extends State<WebShell> {
+  late final WebViewController _web;
+  String _recState = 'idle';
+  Duration _recElapsed = Duration.zero;
+  String? _pendingUpload; // 녹음을 끝내고 웹 업로드로 넘길 파일
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    final params = WebViewPlatform.instance is WebKitWebViewPlatform
+        ? WebKitWebViewControllerCreationParams(
+            allowsInlineMediaPlayback: true,
+            mediaTypesRequiringUserAction: const {},
+          )
+        : const PlatformWebViewControllerCreationParams();
+    _web =
+        WebViewController.fromPlatformCreationParams(
+            params,
+            onPermissionRequest: (req) async {
+              if (Platform.isAndroid &&
+                  !await Permission.microphone.request().isGranted) {
+                return req.deny();
+              }
+              req.grant();
+            },
+          )
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..addJavaScriptChannel(
+            'MeetingDocsApp',
+            onMessageReceived: (m) => _onWebMessage(m.message),
+          )
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onPageFinished: (_) => _web.runJavaScript(bridgeJs),
+            ),
+          )
+          ..loadRequest(Uri.parse(webUrl));
+    final p = _web.platform;
+    if (p is AndroidWebViewController) {
+      p.setMediaPlaybackRequiresUserGesture(false);
+      p.setOnShowFileSelector((_) => _pickFile());
+    }
+    Recorder.recover().then((n) {
+      if (n > 0) {
+        messenger.currentState?.showSnackBar(
+          SnackBar(content: Text('끊겼던 녹음 $n개를 복구해 저장했습니다.')),
+        );
+      }
+    });
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) async {
+      final s = await Recorder.status();
+      if (mounted && (s.state != _recState || s.state != 'idle')) {
+        setState(() {
+          _recState = s.state;
+          _recElapsed = s.elapsed;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  // 웹의 파일 업로드: 녹음 직후면 그 파일을 바로, 아니면 앱 녹음 목록과 다른 파일 선택
+  Future<List<String>> _pickFile() async {
+    final pending = _pendingUpload;
+    if (pending != null) {
+      _pendingUpload = null;
+      return [Uri.file(pending).toString()];
+    }
+    final files = await Recorder.list();
+    if (!mounted) return [];
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text(
+                '올릴 파일 선택',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (final f in files)
+              ListTile(
+                leading: const Icon(Icons.mic),
+                title: Text(fileLabel(f)),
+                subtitle: Text('앱 녹음 · ${sizeLabel(f)}'),
+                onTap: () => Navigator.pop(c, f.path),
+              ),
+            ListTile(
+              leading: const Icon(Icons.folder_open),
+              title: const Text('다른 파일 선택…'),
+              onTap: () => Navigator.pop(c, ''),
+            ),
+          ],
+        ),
       ),
     );
+    if (picked == null) return [];
+    if (picked.isNotEmpty) return [Uri.file(picked).toString()];
+    final other = await FilePicker.pickFiles();
+    return [
+      for (final f in other)
+        if (f.path != null) Uri.file(f.path!).toString(),
+    ];
   }
-}
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
-
-  @override
-  State<LoginPage> createState() => _LoginPageState();
-}
-
-class _LoginPageState extends State<LoginPage> {
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _busy = false;
-  String? _error;
-
-  Future<void> _signIn() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await supabase.auth.signInWithPassword(
-        email: _email.text.trim(),
-        password: _password.text,
+  Future<void> _onWebMessage(String msg) async {
+    if (msg == 'record') return _openRecorder();
+    if (msg == 'logout') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('로그아웃할까요?'),
+          content: const Text('다시 쓰려면 이메일과 비밀번호로 로그인해야 합니다.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('취소'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('로그아웃'),
+            ),
+          ],
+        ),
       );
-    } on AuthException catch (e) {
-      setState(() => _error = e.message);
-    } catch (e) {
-      setState(() => _error = '로그인 실패: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      if (ok == true)
+        await _web.runJavaScript('window.__mdLogout && window.__mdLogout()');
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: AutofillGroup(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('MeetingDocs',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 32),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: '이메일'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: const InputDecoration(labelText: '비밀번호'),
-                    onSubmitted: (_) => _signIn(),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(_error!,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _busy ? null : _signIn,
-                    child: _busy
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('로그인'),
-                  ),
-                ],
-              ),
-            ),
-          ),
+  // 녹음 화면을 열고, 녹음을 끝내면 그 파일을 웹 "파일 업로드"로 넘긴다.
+  Future<void> _openRecorder() async {
+    final path = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const RecorderPage()),
+    );
+    if (path == null) return;
+    _pendingUpload = path;
+    await _web.runJavaScript(
+      'window.__mdOpenUpload && window.__mdOpenUpload()',
+    );
+    messenger.currentState?.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 8),
+        content: Text(
+          Platform.isAndroid ? '녹음을 저장했습니다. 파일 업로드 칸을 누르면 방금 녹음이 바로 올라갑니다.' : '녹음을 저장했습니다. 파일 업로드 칸 → 파일 선택 → 나의 iPad → MeetingDocs → recordings에서 고르세요.',
         ),
       ),
     );
   }
-}
-
-// 웹의 meetings(기획서)·meeting_notes(회의록) 행. data 컬럼에 웹 객체 전체가 들어있다.
-class Doc {
-  Doc(this.kind, Map<String, dynamic> row)
-      : id = row['client_id'] as String,
-        title = (row['title'] as String?)?.trim().isNotEmpty == true
-            ? row['title'] as String
-            : '(제목 없음)',
-        updatedAt = DateTime.parse(row['updated_at'] as String).toLocal(),
-        data = (row['data'] as Map?)?.cast<String, dynamic>() ?? {};
-
-  final String kind; // '회의록' | '기획서'
-  final String id;
-  final String title;
-  final DateTime updatedAt;
-  final Map<String, dynamic> data;
-}
-
-const _cols = 'client_id,title,data,updated_at';
-
-class DocumentsPage extends StatefulWidget {
-  const DocumentsPage({super.key});
-
-  @override
-  State<DocumentsPage> createState() => _DocumentsPageState();
-}
-
-class _DocumentsPageState extends State<DocumentsPage> {
-  late Future<List<Doc>> _docs = _load();
-
-  // 두 테이블을 동시에 조회. 하나라도 실패하면 오류를 보여주고 빈 목록으로 덮지 않는다.
-  Future<List<Doc>> _load() async {
-    final results = await Future.wait([
-      supabase.from('meeting_notes').select(_cols),
-      supabase.from('meetings').select(_cols),
-    ]);
-    final docs = [
-      ...results[0].map((r) => Doc('회의록', r)),
-      ...results[1].map((r) => Doc('기획서', r)),
-    ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    return docs;
-  }
-
-  Future<void> _refresh() async {
-    final next = _load();
-    setState(() => _docs = next);
-    await next.catchError((_) => <Doc>[]);
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('내 문서'),
-        actions: [
-          IconButton(
-            tooltip: '로그아웃',
-            icon: const Icon(Icons.logout),
-            onPressed: () => supabase.auth.signOut(),
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<Doc>>(
-        future: _docs,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snap.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('문서를 불러오지 못했습니다.\n${snap.error}',
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                      onPressed: _refresh, child: const Text('다시 시도')),
-                ]),
+    final recording = _recState != 'idle';
+    return PopScope(
+      canPop: false,
+      // 뒤로가기: 웹 안에서 뒤로. 더 갈 곳이 없으면 앱을 끄지 않고 홈으로 보낸다(녹음 유지).
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _web.canGoBack()) {
+          await _web.goBack();
+        } else if (Platform.isAndroid) {
+          await native.invokeMethod('moveToBack');
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(child: WebViewWidget(controller: _web)),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+        floatingActionButton: recording
+            ? FloatingActionButton.extended(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                onPressed: _openRecorder,
+                icon: Icon(
+                  _recState == 'paused'
+                      ? Icons.pause
+                      : Icons.fiber_manual_record,
+                ),
+                label: Text(clock(_recElapsed)),
+              )
+            : FloatingActionButton(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                tooltip: '회의 녹음',
+                onPressed: _openRecorder,
+                child: const Icon(Icons.mic),
               ),
-            );
-          }
-          final docs = snap.data!;
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: docs.isEmpty
-                ? ListView(children: const [
-                    SizedBox(height: 120),
-                    Center(child: Text('아직 문서가 없습니다.')),
-                  ])
-                : ListView.separated(
-                    itemCount: docs.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final d = docs[i];
-                      return ListTile(
-                        leading: Chip(label: Text(d.kind)),
-                        title: Text(d.title,
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(_fmt(d.updatedAt)),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => DocDetailPage(doc: d)),
-                        ),
-                      );
-                    },
-                  ),
-          );
-        },
       ),
     );
   }
 }
 
-String _fmt(DateTime t) =>
-    '${t.year}.${t.month.toString().padLeft(2, '0')}.${t.day.toString().padLeft(2, '0')} '
-    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-// ponytail: 문자열 필드만 섹션으로 나열. 웹처럼 문서별 뷰어(표·다이어그램)는 2차.
-class DocDetailPage extends StatelessWidget {
-  const DocDetailPage({super.key, required this.doc});
-
-  final Doc doc;
-
-  static const _hidden = {'id', 'title', 'createdAt', 'updatedAt', 'step', 'audioUrl'};
-
-  @override
-  Widget build(BuildContext context) {
-    final sections = doc.data.entries
-        .where((e) =>
-            !_hidden.contains(e.key) &&
-            e.value is String &&
-            (e.value as String).trim().isNotEmpty)
-        .toList();
-    return Scaffold(
-      appBar: AppBar(title: Text(doc.title)),
-      body: sections.isEmpty
-          ? const Center(child: Text('표시할 내용이 없습니다.'))
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                for (final s in sections) ...[
-                  Text(s.key, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  SelectableText(s.value as String),
-                  const SizedBox(height: 24),
-                ],
-              ],
-            ),
-    );
-  }
-}
+// 운영 웹은 그대로 두고, 앱 안에서만 버튼 동작을 바꾼다.
+// - 웹 녹음("바로 녹음", "녹음 시작") → 앱 자체 녹음(화면이 꺼져도 끊기지 않음)
+// - "로그아웃" → 앱 확인 창을 거친 뒤 실제 로그아웃
+// - 녹음 후: "파일 업로드"를 열고 파일 선택을 띄워 방금 녹음을 넘긴다
+const bridgeJs = r'''
+(() => {
+  // 이미 앱 안이므로 웹의 "앱으로 설치하기" 안내는 끈다(다음부터 안 뜨게 + 지금 뜬 것 닫기)
+  try { localStorage.setItem('pwa-install-dismissed', '1'); } catch (_) {}
+  const closeInstall = () => document.querySelector('[aria-label="설치 안내 닫기"]')?.click();
+  closeInstall(); setTimeout(closeInstall, 500);
+  if (window.__mdBridge) return;
+  window.__mdBridge = true;
+  const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const findButton = (pred) => [...document.querySelectorAll('button')].find(pred);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    const t = text(b);
+    if (t.startsWith('바로 녹음') || b.getAttribute('aria-label') === '녹음 시작') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      MeetingDocsApp.postMessage('record');
+    } else if (t === '로그아웃' && !window.__mdLogoutOk) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      MeetingDocsApp.postMessage('logout');
+    }
+  }, true);
+  window.__mdLogout = () => {
+    const b = findButton((x) => text(x) === '로그아웃');
+    if (!b) return;
+    window.__mdLogoutOk = true; b.click(); window.__mdLogoutOk = false;
+  };
+  window.__mdOpenUpload = () => {
+    const pick = () => {
+      const input = document.querySelector('input[type=file]');
+      if (input) { input.click(); return true; }
+      return false;
+    };
+    if (pick()) return;
+    const tab = findButton((x) => text(x) === '회의록');
+    if (tab) tab.click();
+    setTimeout(() => {
+      const quick = findButton((x) => text(x).startsWith('파일 업로드'));
+      if (quick) quick.click();
+      setTimeout(pick, 600);
+    }, 400);
+  };
+})();
+''';
