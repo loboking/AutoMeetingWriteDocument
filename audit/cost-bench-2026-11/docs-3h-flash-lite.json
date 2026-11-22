@@ -1,0 +1,254 @@
+{
+  "totalSec": 508.219,
+  "transcriptChars": 54000,
+  "timing": {
+    "summarize": 109.9,
+    "user-story": 15.928,
+    "prd": 65.168,
+    "flowchart": 81.207,
+    "feature-list": 83.825,
+    "database": 9.684,
+    "screen-list": 20.481,
+    "storyboard": 14.484,
+    "ia": 12.534,
+    "api-spec": 82.233,
+    "test-plan": 26.46,
+    "wireframe": 29.218,
+    "deployment": 76.893,
+    "wbs": 16.814,
+    "test-case": 26.001
+  },
+  "status": {
+    "user-story": "ok",
+    "prd": "partial(4)",
+    "flowchart": "ok",
+    "feature-list": "ok",
+    "database": "ok",
+    "screen-list": "ok",
+    "storyboard": "ok",
+    "ia": "ok",
+    "api-spec": "ok",
+    "test-plan": "ok",
+    "wireframe": "ok",
+    "deployment": "ok",
+    "wbs": "ok",
+    "test-case": "ok"
+  },
+  "usageLog": [
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5594,
+      "outputTokens": 532,
+      "cachedInputTokens": 2036
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5594,
+      "outputTokens": 470,
+      "cachedInputTokens": 2036
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5592,
+      "outputTokens": 617,
+      "cachedInputTokens": 2036
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5704,
+      "outputTokens": 569,
+      "cachedInputTokens": 2036
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5553,
+      "outputTokens": 812,
+      "cachedInputTokens": 2036
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 5644,
+      "outputTokens": 951
+    },
+    {
+      "docType": "summarize",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 2629,
+      "outputTokens": 763
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 32897,
+      "outputTokens": 1
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 32957,
+      "outputTokens": 1126
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 887,
+      "outputTokens": 121
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 32331,
+      "outputTokens": 1947
+    },
+    {
+      "docType": "user-story",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 36673,
+      "outputTokens": 5270
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 33597,
+      "outputTokens": 852
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 34517,
+      "outputTokens": 1262
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 34584,
+      "outputTokens": 657
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 35754,
+      "outputTokens": 1865
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 34732,
+      "outputTokens": 1048
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 35660,
+      "outputTokens": 1208
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 34685,
+      "outputTokens": 854
+    },
+    {
+      "docType": "prd",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 35882,
+      "outputTokens": 1680
+    },
+    {
+      "docType": "flowchart",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 37174,
+      "outputTokens": 4001
+    },
+    {
+      "docType": "feature-list",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 36039,
+      "outputTokens": 6529
+    },
+    {
+      "docType": "database",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 44227,
+      "outputTokens": 3821
+    },
+    {
+      "docType": "screen-list",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 43235,
+      "outputTokens": 4149
+    },
+    {
+      "docType": "storyboard",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 40096,
+      "outputTokens": 4546
+    },
+    {
+      "docType": "ia",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 40803,
+      "outputTokens": 4151
+    },
+    {
+      "docType": "api-spec",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 47144,
+      "outputTokens": 5830
+    },
+    {
+      "docType": "test-plan",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 49202,
+      "outputTokens": 5500,
+      "cachedInputTokens": 47072
+    },
+    {
+      "docType": "wireframe",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 46513,
+      "outputTokens": 5729,
+      "cachedInputTokens": 42977
+    },
+    {
+      "docType": "deployment",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 61604,
+      "outputTokens": 3859
+    },
+    {
+      "docType": "wbs",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 56112,
+      "outputTokens": 6487
+    },
+    {
+      "docType": "test-case",
+      "model": "gemini-3.5-flash-lite",
+      "inputTokens": 55442,
+      "outputTokens": 9216
+    }
+  ],
+  "chars": {
+    "user-story": 10396,
+    "prd": 24306,
+    "flowchart": 8823,
+    "feature-list": 12326,
+    "database": 10815,
+    "screen-list": 7923,
+    "storyboard": 8515,
+    "ia": 9423,
+    "api-spec": 13082,
+    "test-plan": 10617,
+    "wireframe": 15807,
+    "deployment": 9710,
+    "wbs": 11507,
+    "test-case": 18550
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "model": "gemini-3.5-flash",
+  "status": 200,
+  "finishReason": "STOP",
+  "usage": {
+    "promptTokenCount": 58411,
+    "candidatesTokenCount": 4034,
+    "totalTokenCount": 67282,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 49
+      },
+      {
+        "modality": "AUDIO",
+        "tokenCount": 58362
+      }
+    ],
+    "thoughtsTokenCount": 4837,
+    "serviceTier": "standard"
+  },
+  "chars": 7635,
+  "seconds": 163.942
+}

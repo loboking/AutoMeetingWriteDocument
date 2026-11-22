@@ -1,0 +1,1328 @@
+[
+  {
+    "docType": "api-spec",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 5,
+      "usefulness": 4,
+      "fabrications": [
+        "엔드포인트별 Rate Limit, 타임아웃, access token 만료시간 등 원문에 없는 수치를 확정값처럼 다수 기재",
+        "이메일 비밀번호 로그인, displayName, title, memo 등 원문에서 확정되지 않았거나 제외 쪽이던 필드를 API에 포함",
+        "운영자용 음식 오류 신고 목록 조회, 문의 접수 API 등은 논의는 있었지만 API로 확정된 사실은 아님"
+      ],
+      "omissions": [
+        "항목별 즉시 저장으로 가자는 논의가 있었는데 기본 생성 방식은 식사와 항목을 한 번에 생성하는 구조로 작성됨",
+        "주간 리포트 기간이 월~일 지난주 기준과 지난 7일 기준으로 논의가 나뉘었는데 정책 미정 표시가 충분하지 않음",
+        "기록 저장 중복 방지를 위한 요청 ID가 중요하게 논의됐지만 공통 헤더/필드로 명확히 정의되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 2,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "Rate Limit 1000/hour, 엔드포인트별 제한, Premium tier 10000/hour를 확정값처럼 기재",
+        "작성일 2026-10-01, 작성자 백엔드팀, 테스트 계정 등 원문에 없는 운영 정보 기재",
+        "애플/이메일 로그인과 JWT 구조를 확정처럼 작성하고 게스트/로그인 방식 미정 리스크를 반영하지 않음"
+      ],
+      "omissions": [
+        "프로필/목표 칼로리 선택 입력, 자동 권장 칼로리 제외, 신체정보 최소 수집 API가 없음",
+        "최근 기록 조회, 직접 입력 음식 비공개, 검색 결과 없음 처리, 영양정보 null/누락 안내가 부족함",
+        "푸시 토큰 등록/해제, 동의 이력, 개인정보 삭제/계정 삭제 정책, 분석 이벤트 최소화 등 개인정보 관련 API가 부족함"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 미정 사항을 비교적 명확히 표시하고 회의에서 논의된 검색, 기록, 리포트, 알림, 개인정보, 삭제, 테스트 이슈를 폭넓게 반영했다. 다만 두 문서 모두 원문에 없는 구체 수치와 구현 세부를 확정처럼 쓴 부분은 감점 요인이다.",
+    "usage": {
+      "prompt_tokens": 52849,
+      "completion_tokens": 1403,
+      "total_tokens": 54252,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 865,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "database",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 5,
+      "usefulness": 4,
+      "fabrications": [
+        "PostgreSQL 15.x 선정 및 MySQL/MongoDB 비교 근거는 원문에 없음",
+        "설계 원칙의 '이름, 이메일 필수 범위'는 원문에 없음",
+        "RPO 15분/RTO 2시간 등 수치는 제안값이지만 원문 결정은 아님"
+      ],
+      "omissions": [
+        "최종적으로 로그인 조합과 식품 API가 이번 주 확정 대상이라는 일정상 컷오프 강조가 약함",
+        "사진 첨부 범위가 회의 내에서 변동된 점은 반영했지만 최종 Must 여부가 다소 모호함",
+        "메모는 MVP 제외 쪽으로 정리됐는데 스키마에 포함되어 우선순위 구분이 더 필요함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "PostgreSQL 15.x DBMS 선정이 원문에 없음",
+        "작성일 2026-10-01·작성자 데이터팀은 원문에 없음",
+        "매일 02시 pg_dump·30일 보관 백업 정책은 원문에 없음"
+      ],
+      "omissions": [
+        "계정 방식이 미정이며 게스트/병합 리스크가 있다는 점 누락",
+        "동의 이력, 계정 삭제 요청, 푸시 토큰 등 개인정보·알림 데이터 구조 부족",
+        "외부 식품 공급자/라이선스/출처 매핑 및 개인 음식 비공개 구조가 불충분"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 일부 제안과 과잉 설계가 있지만 미정/제안 표시를 비교적 잘 하고, 회의의 핵심 DB 요구사항인 스냅샷, null 영양값, 개인 음식 비공개, 외부 소스 매핑, 삭제·동의·푸시·리포트 구조를 훨씬 폭넓게 반영했다. 첫 번째는 실무 초안으로는 간결하지만 회의에서 중요하게 다룬 개인정보·인증·외부 데이터·삭제 정책 구조가 많이 빠져 있다.",
+    "usage": {
+      "prompt_tokens": 51885,
+      "completion_tokens": 1501,
+      "total_tokens": 53386,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1024,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "api-spec",
+    "order": "AB",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "구체적 Rate Limit·timeout 수치와 JWT 만료시간을 원문 근거 없이 확정값처럼 제시",
+        "PostgreSQL, API Gateway 등 구체 아키텍처 구성요소를 원문 근거 없이 확정",
+        "메모·title 필드를 API에 포함했으나 회의에서는 메모 MVP 제외로 정리"
+      ],
+      "omissions": [
+        "기록 알림은 하루 1회이며 당일 기록이 1건 이상 있으면 건너뛰는 규칙이 명확히 빠짐",
+        "사진 첨부는 후반부에서 식사당 1장 Must로 정리됐는데 문서에서는 미정 기능으로 처리",
+        "요청 ID를 통한 중복 저장 방지 규약이 언급만 있고 헤더/필드 명세로 구체화되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 2,
+      "usefulness": 3,
+      "fabrications": [
+        "Premium Rate Limit 티어를 제시했으나 MVP 결제·프리미엄은 제외됨",
+        "test_user@example.com 테스트 계정을 원문 근거 없이 제시",
+        "/v2 - 차기 버전 테스트 중이라고 확정했으나 원문에 없음"
+      ],
+      "omissions": [
+        "프로필·목표 칼로리 선택 입력, 신체정보 최소 수집 관련 API가 빠짐",
+        "동의 이력, 개인정보 처리, 푸시 토큰 등록/삭제, 계정 삭제 상세 흐름이 부족함",
+        "최근 기록 조회, 즐겨찾기 목록 조회, 음식 상세, 사진 업로드, 음식 오류 신고 등 논의된 주요 API가 누락됨"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 일부 수치와 기술 구성을 임의로 확정한 문제가 있지만, 회의의 핵심 범위와 개인정보·리포트·알림·데이터 스냅샷 요구를 훨씬 넓게 반영했다. 두 번째 문서는 간결하지만 프리미엄 등 원문에 없는 내용을 넣고 필수 API 범위가 많이 빠져 실무 명세로는 부족하다.",
+    "usage": {
+      "prompt_tokens": 52849,
+      "completion_tokens": 1575,
+      "total_tokens": 54424,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1024,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "database",
+    "order": "AB",
+    "A": {
+      "accuracy": 4,
+      "coverage": 5,
+      "usefulness": 5,
+      "fabrications": [
+        "DBMS를 PostgreSQL 15.x로 확정한 내용은 원문에 없음",
+        "작성일 2026-10-01, 작성자 데이터팀은 원문에 없음",
+        "RPO 15분/RTO 2시간 등 운영 수치는 원문에 없음(제안 표기는 있음)"
+      ],
+      "omissions": [
+        "최종 논의에서 사진 첨부 1장을 Must 후보로 포함한 흐름을 미정/후보로 약하게 처리",
+        "식사 기록 저장 중복 방지를 위한 요청 ID를 핵심 테이블에 반영하지 않고 제안으로만 처리",
+        "음식 정보 오류 신고/운영 처리 데이터 구조가 빠짐"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 2,
+      "usefulness": 3,
+      "fabrications": [
+        "DBMS를 PostgreSQL 15.x로 확정한 내용은 원문에 없음",
+        "인증 제공자를 apple, google, email로 확정하고 필수화했으나 원문에서는 게스트 포함 여부가 미정 리스크",
+        "PostgreSQL 문서에서 문자셋을 UTF-8(utf8mb4)로 표기한 것은 부정확"
+      ],
+      "omissions": [
+        "외부 식품 데이터 공급자, 라이선스, 원본 ID, 출처 관리 구조가 부족함",
+        "동의 이력, 계정 삭제 요청, 푸시 토큰, 개인정보/감사 로그 관련 테이블이 빠짐",
+        "한 끼에 여러 음식 항목을 담는 식사-항목 분리 구조가 부족하고 리포트/영양값 누락 처리도 미흡함"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 일부 기술 선택을 사실처럼 둔 문제가 있지만, 회의에서 논의된 스냅샷, 개인 음식 비공개, 외부 데이터 분리, 삭제·동의·알림·리포트까지 데이터베이스 관점의 핵심을 대부분 반영했다. 두 번째 문서는 간결하지만 미정 사항을 확정처럼 처리하고 개인정보·외부 API·삭제·다중 음식 기록 등 중요한 구조가 많이 빠져 실무 활용성이 낮다.",
+    "usage": {
+      "prompt_tokens": 51884,
+      "completion_tokens": 1508,
+      "total_tokens": 53392,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1025,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "deployment",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 DevOps팀은 원문에 없음",
+        "PostgreSQL, Redis, AWS/S3, Firebase, Sentry, PM2, Docker/Nginx 등 구체 기술을 일부 사실처럼 제시",
+        "외부 서비스에 음식명을 보내지 않는다고 했으나 원문은 식품 API 검색어 전송 가능성을 논의함"
+      ],
+      "omissions": [
+        "스토어 계정 권한, 앱 서명 인증서, 푸시 키 등 계정 권한 확인의 담당·리스크가 구체적으로 빠짐",
+        "지원 OS 범위 후보(Android 10 이상, iOS 16 이상)와 기기 테스트 범위가 약함",
+        "식품 API 비용 상한·호출량 제한·사용자 규모별 비용 시나리오 확인이 배포 운영 항목으로 충분히 반영되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 2,
+      "coverage": 2,
+      "usefulness": 3,
+      "fabrications": [
+        "Vercel 권장, Next.js 빌드(.next), Kubernetes 배포 등 원문에 없는 웹 배포 스택을 사실처럼 제시",
+        "Local SQLite, 서버 리소스, Ubuntu/Docker/Nginx, GA/New Relic/SMTP 등 구체 기술·수치를 미정 표시 없이 제시",
+        "사진/S3/이메일/GA 추적 등 원문에서 확정되지 않았거나 제한적으로 논의된 항목을 운영 구성으로 확정"
+      ],
+      "omissions": [
+        "React Native 기반 iOS·Android 동시 출시, 앱스토어/플레이스토어 제출·심사·계정 권한 준비가 거의 빠짐",
+        "개인정보 최소 수집, 민감 데이터 로그 금지, 푸시 토큰 삭제, 외부 API에 사용자 ID 미전송 등 핵심 운영 원칙이 부족함",
+        "8주 일정의 6주차 기능 동결, 7주차 베타·스토어 제출, 8주차 출시 후보 및 심사 지연 리스크가 빠짐"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 미정/추정 표시를 비교적 많이 사용하고 회의에서 논의된 스토어 제출, 개인정보, 백업·모니터링, 8주 일정 등 배포 관련 쟁점을 더 넓게 반영했다. 두 번째 문서는 Next.js/Vercel/Kubernetes 등 원문에 없는 웹 배포 스택을 확정처럼 제시해 정확성이 크게 낮다.",
+    "usage": {
+      "prompt_tokens": 39654,
+      "completion_tokens": 1064,
+      "total_tokens": 40718,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 512,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "deployment",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "PM2, Docker, PostgreSQL, Redis, JWT, Firebase 등 구체 도구·구성은 원문에서 확정되지 않았으나 절차 예시로 상세 제시됨",
+        "운영 다운타임 0~3분, 롤백 목표 시간 등 수치는 원문에 없음",
+        "작성일 2026-10-01 및 DevOps팀 작성자는 원문 근거 없음"
+      ],
+      "omissions": [
+        "회의에서 제안된 최소 지원 OS 검토(Android 10 이상, iOS 16 이상)와 기기별 테스트 범위가 배포 준비 항목에 충분히 반영되지 않음",
+        "스토어 계정 권한 확인, 앱 서명·푸시 키 권한 분리 등 계정 권한 리스크의 담당/마감 관리가 다소 약함",
+        "공공 데이터 우선 프로토타입, API 비용 상한·호출량 시나리오 등 비용 통제 세부가 배포 운영 기준으로는 일부만 반영됨"
+      ]
+    },
+    "B": {
+      "accuracy": 1,
+      "coverage": 2,
+      "usefulness": 2,
+      "fabrications": [
+        "Next.js/Vercel/Kubernetes/Nginx/Ubuntu/PostgreSQL 등 기술 스택과 배포 방식이 확정된 것처럼 작성됨",
+        "dev.example.com, app.example.com, CPU/RAM, SSH 계정, 헬스체크 응답 등 구체값을 원문 근거 없이 사실처럼 제시",
+        "작성일 2026-10-01, DevOps팀 작성 등 원문에 없는 문서 메타데이터를 확정 표기"
+      ],
+      "omissions": [
+        "React Native 기반 iOS·Android 동시 출시와 App Store/Google Play 심사·제출 리스크가 빠짐",
+        "6주 차 기능 동결, 7주 차 베타·스토어 제출, 8주 차 출시 후보 등 배포 일정 핵심이 빠짐",
+        "개인정보 로그 배제, 계정 삭제, 백업 복구 테스트, 외부 식품 API 장애·비용 모니터링 등 운영·배포 리스크 반영이 부족"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 미정·추정 항목을 구분하면서 모바일 앱 배포, 스토어 심사, 개인정보·백업·모니터링 등 회의의 배포 관련 논의를 폭넓게 반영했다. 첫 번째 문서는 일반 웹 서비스 배포 템플릿에 가까워 원문에 없는 기술 스택과 수치를 사실처럼 제시한 문제가 크다.",
+    "usage": {
+      "prompt_tokens": 39655,
+      "completion_tokens": 1438,
+      "total_tokens": 41093,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 867,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "feature-list",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 5,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 기획팀, 총 공수 74인일은 원문에 없음",
+        "리스크 대응의 '검색어 외부 전송 금지'는 원문과 다름; 원문은 외부 API에 검색어만 전달 가능하다고 논의",
+        "탄단지 목표 입력을 기능 입력 항목으로 구체화했으나 원문은 초기 UI에서는 칼로리 우선, 탄단지는 스키마 확장 수준에 가까움"
+      ],
+      "omissions": [
+        "iOS·안드로이드 동시 출시 및 크로스플랫폼 개발 방침이 기능/전제에 명확히 드러나지 않음",
+        "결제 제외, 무료 베타, 광고·기록 데이터 기반 제휴 제외 범위가 기능 목록에 거의 반영되지 않음",
+        "바코드·공유·전문가 상담·사진 자동 인식 제외 항목 정리가 부족함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 총 예상 공수 35인일, 세부 간트 날짜는 원문에 없음",
+        "애플·구글·게스트 로그인을 P0 확정처럼 작성했으나 계정 방식은 미확정",
+        "구체 API 엔드포인트, 응답 예시, DB DDL은 원문에 없는 설계값"
+      ],
+      "omissions": [
+        "외부 식품 데이터 연동/중계 서버와 공급자 비교 기능이 독립 기능으로 빠짐",
+        "목표 설정/참고 칼로리·프로필 관리 기능이 별도 기능으로 부족",
+        "문의 링크 및 음식 정보 오류 신고 기능 누락"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 미확정 사항을 비교적 구분하고 외부 데이터, 개인정보, 스냅샷, 오류 신고까지 폭넓게 담아 feature-list로서 범위 포착이 더 좋다. 다만 두 문서 모두 원문에 없는 공수·날짜를 확정처럼 쓴 점은 감점 요소다.",
+    "usage": {
+      "prompt_tokens": 46831,
+      "completion_tokens": 1510,
+      "total_tokens": 48341,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1024,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "feature-list",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 기획팀, 총 공수 74인일 등은 원문에 없음",
+        "기능별 예상 공수와 스프린트 배치는 원문 결정이 아닌데 사실처럼 제시됨",
+        "리스크 표의 '검색어 외부 전송 금지'는 원문상 외부 API에 검색어 전달 가능성과 상충"
+      ],
+      "omissions": [
+        "iOS·Android 동시 출시와 React Native/스토어 계정·심사 준비 관련 기능·제약이 기능 목록에 충분히 반영되지 않음",
+        "홈/기록의 과거 날짜 선택·날짜별 조회 흐름이 별도 기능으로 충분히 정리되지 않음",
+        "분석 이벤트·오류 모니터링·백업 복구·테스트/접근성 관련 운영 기능 논의가 기능 목록에서 약함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "정확한 API 엔드포인트, SQL 스키마, 예시 영양값은 원문에 없음",
+        "간트차트의 2026-10-01 등 구체 날짜는 원문에 없음",
+        "애플·구글·게스트 지원을 확정처럼 썼지만 계정 방식은 원문에서 미확정 리스크"
+      ],
+      "omissions": [
+        "목표 설정/참고 칼로리/선택적 프로필 정보 기능이 독립 기능으로 충분히 정리되지 않음",
+        "외부 식품 데이터 공급자 비교, 라이선스, 비용, 어댑터/중계 구조가 별도 기능으로 빠짐",
+        "분석 이벤트 최소 수집, 법무 검토, 백업·모니터링, 접근성·테스트 계획 등 중요한 논의가 상당 부분 빠짐"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 근거 없는 공수·일정 수치가 많아 정확도 감점이 있지만, 회의에서 논의된 MVP 기능과 제외/리스크 항목을 더 폭넓게 담았다. 두 번째 문서는 더 간결하나 API·스키마·날짜를 구체적으로 꾸며낸 부분이 있고 목표·외부 데이터·운영/개인정보 논의 누락이 더 크다.",
+    "usage": {
+      "prompt_tokens": 46831,
+      "completion_tokens": 2068,
+      "total_tokens": 48899,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1535,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "flowchart",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01은 원문에 없음",
+        "사진 첨부를 제외/후보로 정리했으나 후반부에서는 식사당 사진 1장 첨부를 MVP 포함으로 논의",
+        "비밀번호 불일치 등 비밀번호 기반 로그인 예외는 원문 결정 사항이 아님"
+      ],
+      "omissions": [
+        "식사당 사진 1장 비동기 첨부, 스토리지 저장, 업로드 실패 시 기록 유지 흐름 누락",
+        "주간 리포트 푸시를 사용자가 켠 경우 주 1회 보낼 수 있다는 후반부 논의 미반영",
+        "기록 알림에서 당일 1건 이상 기록 시 리마인더를 건너뛰는 규칙 누락"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01은 원문에 없음",
+        "애플/구글/이메일/게스트 모드를 모두 지원하는 것처럼 확정했으나 로그인 조합은 미정·검토 사항",
+        "게스트 모드를 로컬 임시 세션으로 생성한다고 단정했으나 로컬 저장과 서버 임시 계정 여부는 미정"
+      ],
+      "omissions": [
+        "개별 기록 삭제, 계정 삭제, 탈퇴 시 데이터·사진·푸시 토큰 삭제 및 백업 정책 흐름 누락",
+        "기록 수정·삭제, 날짜 변경, 한 끼에 여러 음식 항목 추가/항목별 저장 흐름이 부족",
+        "푸시 알림의 권한 상태 분리, 당일 기록 시 발송 생략, 주간 리포트 알림 선택 조건 등 상세 누락"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 사진과 리포트 푸시 관련 최신 결정을 일부 잘못 반영했지만, 핵심 사용자 흐름·예외 처리·연동·삭제까지 더 폭넓게 구조화했다. 두 번째 문서는 후반부의 사진 첨부 결정은 더 잘 반영했으나 인증 방식을 확정처럼 쓰고 삭제·편집·알림 세부 흐름 누락이 크다.",
+    "usage": {
+      "prompt_tokens": 44944,
+      "completion_tokens": 1961,
+      "total_tokens": 46905,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1455,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "flowchart",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "비밀번호 불일치 예외는 원문에서 확정된 로그인 방식이 아님",
+        "식사 데이터에 메모가 포함되는 것처럼 서술했으나 회의에서는 메모 제외",
+        "주간 리포트 푸시 제외로 단정했으나 후반부에서는 선택형 주간 리포트 푸시도 논의됨"
+      ],
+      "omissions": [
+        "후반부에서 정리된 식사당 사진 1장 비동기 첨부 범위 반영이 불명확",
+        "8주 일정·기능 동결·베타/스토어 제출 흐름은 거의 빠짐",
+        "API·인증 방식 확정 컷오프와 담당 액션이 부족"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01은 원문 근거 없음",
+        "애플/구글/이메일/게스트 로그인을 확정 지원처럼 서술",
+        "게스트 모드를 로컬 임시 세션으로 생성한다고 단정"
+      ],
+      "omissions": [
+        "계정 삭제·개별 기록 삭제·백업 삭제 정책 흐름 누락",
+        "로그인 방식·식품 API 선정이 미확정 리스크라는 점 부족",
+        "푸시 권한/앱 내 설정 분리, 주간 리포트 알림 논의 등 알림 세부 흐름 부족"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 미확정 사항을 비교적 잘 표시하고, 기록·검색·리포트·알림·삭제·예외 처리까지 플로우 범위가 넓어 실무 활용성이 더 높다. 첫 번째는 다이어그램은 깔끔하지만 로그인 방식 등 미정 내용을 확정처럼 쓰고 중요한 삭제·개인정보 흐름이 빠졌다.",
+    "usage": {
+      "prompt_tokens": 44944,
+      "completion_tokens": 2258,
+      "total_tokens": 47202,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1827,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "ia",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 디자인팀, 총 페이지 수 22개, 최대 깊이/너비는 원문에 없는 확정 정보입니다.",
+        "관리자 권한 접근 표와 suspended 계정 상태는 회의에서 구체화되지 않았고 관리자 화면은 범위 밖으로 언급됐습니다.",
+        "닉네임, 버전 정보, 푸터 네비게이션 등 일부 항목은 원문 근거가 약합니다."
+      ],
+      "omissions": [
+        "회의 후반에 식사당 사진 1장 첨부를 Must에 포함하기로 정리했으나 문서에서는 최종 포함 여부 확인 필요로 남겼습니다.",
+        "기록 알림은 기본 꺼짐, 하루 1회, 기록 1건 이상이면 건너뜀이라는 조건이 IA에 충분히 구조화되지 않았습니다.",
+        "사진 업로드 실패 시 기록 저장은 막지 않는 비동기 처리 흐름이 화면 구조에 충분히 반영되지 않았습니다."
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01, 총 페이지 수 9개, 최대 깊이/너비 등은 원문에 없는 확정 수치입니다.",
+        "로그인 제공자를 apple/google/guest 또는 애플·구글·이메일·게스트로 확정처럼 혼재 표기했으나 원문에서는 미확정 리스크입니다.",
+        "Miller's Number 준수, RESTful URL 원칙 등은 회의에서 논의되지 않은 설계 근거입니다."
+      ],
+      "omissions": [
+        "목표 설정/건너뛰기, 계정 설정, 동의 내역, 문의 및 음식 정보 오류 신고 등 주요 IA 화면이 빠졌거나 약합니다.",
+        "한 끼에 여러 음식 항목을 담는 구조, 식사 기록 항목 분리, 날짜·시간 수정 흐름이 충분히 반영되지 않았습니다.",
+        "개인정보 동의 분리, 외부 API 검색어 처리, 계정 삭제/데이터 삭제 정책 관련 화면 구조가 부족합니다."
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 일부 과잉 설계와 확인 필요 항목이 있지만, 회의에서 논의된 화면·설정·개인정보·문의·리포트·검색 구조를 훨씬 넓게 반영했습니다. 첫 번째 문서는 간결하나 IA 범위가 좁고 핵심 화면 및 데이터 구조 누락이 더 큽니다.",
+    "usage": {
+      "prompt_tokens": 42737,
+      "completion_tokens": 2107,
+      "total_tokens": 44844,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "ia",
+    "order": "AB",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 디자인팀은 원문 근거 없음",
+        "최대 깊이 4단계·최대 너비 7개·총 페이지 22개를 확정 수치처럼 제시",
+        "관리자 권한 접근표를 제시했으나 관리자 화면은 원문에서 범위 밖/미확정"
+      ],
+      "omissions": [
+        "후반부에서 MVP에 식사당 사진 1장 첨부를 포함하기로 한 결정을 '확인 필요'로 남김",
+        "후반부에서 사용자 선택 시 주간 리포트 푸시를 허용한 논의가 반영되지 않음",
+        "푸시 발송 조건(하루 1건 이상 기록 시 리마인더 생략, 민감 정보 미노출)이 IA에 충분히 반영되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01은 원문 근거 없음",
+        "총 페이지 수 9개, 최대 깊이 3단계, 최대 너비 5개를 확정 수치처럼 제시",
+        "'Miller's Number 준수'는 회의 원문에 없는 설계 근거"
+      ],
+      "omissions": [
+        "이메일 로그인 우선 검토/포함 논의가 콘텐츠 모델의 인증 제공자에서 빠짐",
+        "개인정보 동의, 외부 처리 안내, 계정 삭제, 문의·음식 정보 오류 신고 등 설정 하위 IA가 부족함",
+        "알림의 세부 조건(선택형, 주간 리포트 푸시, 기록 완료 시 생략, 민감 정보 미노출)이 충분히 반영되지 않음"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 일부 미확정 처리와 근거 없는 수치가 있지만, 회의에서 논의된 핵심 화면·데이터·검색·개인정보 구조를 훨씬 폭넓게 IA에 반영했다. 두 번째 문서는 더 간결하지만 페이지와 설정/개인정보/알림 구조가 과도하게 축약되어 실무 활용성이 낮다.",
+    "usage": {
+      "prompt_tokens": 42737,
+      "completion_tokens": 2663,
+      "total_tokens": 45400,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2153,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "screen-list",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "관리자 권한/관리자 전용 화면을 권한 레벨로 설정했으나 원문에 앱 관리자 화면 확정 없음",
+        "총 화면 수 20개 및 메인/서브/모달/팝업 수치가 원문 근거 없이 제시되고 목록과도 불일치",
+        "저장 확인 모달 등 일부 모달/팝업을 확정 화면처럼 제시"
+      ],
+      "omissions": [
+        "후반부에서 MVP Must로 정리된 식사당 사진 1장 첨부/비동기 업로드/EXIF 제거 흐름이 미정 또는 누락됨",
+        "음식 정보 오류 신고/문의 흐름이 구체 화면으로 반영되지 않음",
+        "프로필·신체정보·목표 수정 화면이 설정 하위 화면으로 명확히 분리되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 4,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "게스트 모드를 로컬 저장으로 확정했으나 원문에서는 로컬 저장과 서버 임시 계정 방식이 미정",
+        "삭제 확인 모달 크기 400px은 원문에 없는 구체 수치",
+        "관리자 권한을 모든 화면에 부여했으나 원문에 관리자용 앱 화면 확정 없음"
+      ],
+      "omissions": [
+        "알림 설정, 권한 상태, 시간 변경 등을 별도 화면/상세 흐름으로 충분히 분리하지 않음",
+        "개인정보 설정·동의 내역·계정 설정/연결 등 설정 하위 화면이 화면 목록에서 빠짐",
+        "목표 설정/프로필 수정 화면과 날짜별 조회·기록 편집의 세부 화면 구성이 부족함"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 사진 첨부 결정 반영이 약하고 일부 수치·권한이 부정확하지만, 회의에서 논의된 화면과 하위 설정·기록 흐름을 더 폭넓게 구조화했다. 두 번째는 최신 사진 첨부 논의는 반영했으나 화면 목록이 너무 압축되어 실무용 screen-list로는 누락이 많다.",
+    "usage": {
+      "prompt_tokens": 43613,
+      "completion_tokens": 2513,
+      "total_tokens": 46126,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2011,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "storyboard",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 UX디자인팀은 원문에 없음",
+        "페르소나의 이름·직업·가구 형태·루틴 등 세부 프로필은 원문에 없음",
+        "애플·구글·이메일·게스트 선택지를 가입 화면에 모두 제시하는 것은 최종 확정 사항이 아님"
+      ],
+      "omissions": [
+        "후반부에서 논의된 식사당 사진 1장 첨부와 업로드 실패 처리 흐름이 거의 빠짐",
+        "기록 편집·삭제, 날짜 변경, 계정 삭제 화면 흐름이 부족함",
+        "주간 리포트의 구체 항목과 푸시 조건부 발송 규칙이 간략함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 UX디자인팀은 원문에 없음",
+        "페르소나의 이름·직업·거주지·1인가구·일일 루틴 등 세부 속성을 사실처럼 작성",
+        "온보딩 개선으로 이탈률 25% 이상 감소는 원문에 없는 수치"
+      ],
+      "omissions": [
+        "로그인/게스트 방식이 미확정 리스크였다는 점이 거의 드러나지 않음",
+        "저장 실패·네트워크 끊김·임시 보존·중복 저장 방지 UX가 부족함",
+        "개인정보 동의, 계정 삭제, 민감정보 비노출 같은 핵심 신뢰 흐름이 스토리보드에 약함"
+      ]
+    },
+    "better": "A",
+    "reason": "두 문서 모두 스토리보드 형식은 갖췄지만, 두 번째가 원문 근거와 미확정성을 더 명확히 드러내고 검색 실패, 저장 실패, 개인정보, 알림 피로 등 회의의 주요 UX 리스크를 더 폭넓게 반영했다.",
+    "usage": {
+      "prompt_tokens": 40838,
+      "completion_tokens": 1474,
+      "total_tokens": 42312,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1023,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "screen-list",
+    "order": "BA",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성자 디자인팀은 원문에 없음",
+        "저장 확인 모달은 원문에 없는 확인 절차를 사실처럼 추가함",
+        "데이터 초기화를 삭제 확인 모달 트리거로 포함했으나 MVP 필수로 확정되지 않음"
+      ],
+      "omissions": [
+        "후반부에서 식사당 사진 1장 첨부가 Must로 정리됐는데 최종 미정처럼 처리함",
+        "음식 선택 후 양 조절·식사 타입 확인·즉시 저장 화면/단계가 별도 명세로 부족함",
+        "음식 정보 오류 신고 및 고객 문의 흐름이 화면 목록에 충분히 반영되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01은 원문에 없음",
+        "관리자 권한/관리자 접근 화면은 원문에서 정의되지 않음",
+        "게스트 모드를 로컬 저장으로 확정한 것은 원문상 미정"
+      ],
+      "omissions": [
+        "이메일 로그인 및 카카오 로그인 검토/인증 조합 미확정 리스크 반영 부족",
+        "목표 설정·프로필·알림·계정·개인정보 설정을 별도 화면으로 충분히 분리하지 않음",
+        "날짜/시간 수정, 날짜별 조회, 식품 정보 오류 신고·문의 흐름 누락"
+      ]
+    },
+    "better": "A",
+    "reason": "두 문서 모두 일부 미확정 사항을 확정처럼 쓰거나 임의 분류가 있지만, 두 번째 문서가 목표·알림·계정·개인정보·즐겨찾기·최근 기록 등 화면 목록의 범위를 더 넓게 포착했다. 다만 사진 첨부 확정 여부와 저장 확인 모달 등은 보정이 필요하다.",
+    "usage": {
+      "prompt_tokens": 43613,
+      "completion_tokens": 1958,
+      "total_tokens": 45571,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "storyboard",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "페르소나의 이름·직업·가구 형태·소득·일일 루틴을 원문 근거 없이 구체화함",
+        "게스트 시작을 가능한 흐름처럼 서술했으나 로그인/게스트 방식은 미확정 리스크였음",
+        "재방문 기록 30초~1분 등 일부 소요 시간은 원문 확정 수치가 아님"
+      ],
+      "omissions": [
+        "회의 후반부에서 MVP에 식사당 사진 1장 첨부를 포함하기로 한 결정이 빠짐",
+        "날짜 선택/과거 기록 추가, 한 식사에 여러 음식 항목 저장 흐름이 부족함",
+        "기록 수정·삭제, 계정 삭제, 개인정보 동의/삭제 화면 등 설정 관련 핵심 화면이 약함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "사용자 목표를 '8주 동안 체중 관리'로 썼으나 8주는 제품 출시 일정임",
+        "온보딩 이탈률 25% 이상 감소는 원문에 없는 수치임",
+        "게스트 모드를 확정 제공처럼 서술했으나 계정 방식은 최종 확정되지 않았음"
+      ],
+      "omissions": [
+        "검색 결과 없음 후 직접 입력 저장 흐름이 별도 시나리오로 충분히 다뤄지지 않음",
+        "기록 수정·삭제, 계정 삭제, 개인정보/알림 설정 등 필수 설정 화면 스토리가 부족함",
+        "주간 리포트의 기록일 기준 평균, 영양정보 누락 표시, 평가적 표현 금지 등 세부 원칙이 일부 빠짐"
+      ]
+    },
+    "better": "A",
+    "reason": "두 문서 모두 일부 가정과 미확정 사항을 사실처럼 쓴 문제가 있지만, 첫 번째 문서가 스토리보드 형식에 맞게 페르소나·다중 시나리오·여정·감정 흐름을 더 폭넓게 구성했다. 두 번째는 더 구체적인 UI 세부가 있으나 한 시나리오에 치우치고 원문에 없는 성과 수치가 포함됐다.",
+    "usage": {
+      "prompt_tokens": 40838,
+      "completion_tokens": 2028,
+      "total_tokens": 42866,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1534,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "test-case",
+    "order": "AB",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 QA팀 등 문서 메타정보를 원문 근거 없이 확정",
+        "이메일 비밀번호 로그인 실패 케이스를 확정 기능처럼 작성",
+        "dev/staging/app.example.com, Jest/Vitest/Appium 등 도구·환경을 확정값처럼 제시"
+      ],
+      "omissions": [
+        "접근성 테스트(글자 크기, 색상만으로 상태 표현 금지, 스크린리더) 케이스가 부족",
+        "UTC/현지 날짜/KST 기준, 과거 날짜 기록 추가 등 날짜·시간대 검증이 부족",
+        "백업 복구 테스트, 모니터링, 스토어 권한/심사 준비 검증이 상세 케이스로 부족"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "SQLite/PostgreSQL, JWT, API 경로, dev/staging URL 등 기술 구현을 원문 근거 없이 확정",
+        "동시 사용자 200/500/1000명, 에러율 0.1%, 최대 길이 255자, quantity 최대 10 등 수치를 사실처럼 제시",
+        "수정 이력 감사 로그 유지, EXIF 제거, 자동 재시도 등 검토 수준 내용을 확정 동작처럼 작성"
+      ],
+      "omissions": [
+        "최근 기록 재사용 기능에 대한 별도 테스트 케이스가 빠짐",
+        "백업 복구, 운영 모니터링, 외부 API 과금 한도 검증이 부족",
+        "약관/개인정보/푸시/마케팅 동의 분리 검증 케이스가 부족"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 일부 미정 기능을 비교적 미정으로 표기하고 회의 논의 범위 안에서 테스트 케이스를 폭넓게 구성했다. 두 번째 문서는 구조와 실무성은 좋지만 원문에 없는 기술 스택, 성능 수치, 구현 세부를 확정값처럼 쓴 부분이 많아 정확성이 더 낮다.",
+    "usage": {
+      "prompt_tokens": 51102,
+      "completion_tokens": 2009,
+      "total_tokens": 53111,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "test-case",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "이메일 로그인 실패를 비밀번호 방식으로 작성했으나 이메일 인증 방식은 확정되지 않음",
+        "dev.example.com, app.example.com, Jest·Vitest 등 환경·도구를 사실처럼 기재",
+        "P1 100% 통과, 기록 저장 실패 0건 등 완료 기준의 구체 수치는 원문 결정 사항이 아님"
+      ],
+      "omissions": [
+        "기록이 1건 이상 있는 날에는 기록 알림을 건너뛰는 규칙 테스트가 빠짐",
+        "접근성·기기 호환성 테스트가 회의 논의 대비 구체적이지 않음",
+        "백업 복구 테스트와 운영 모니터링 검증이 상세 테스트 케이스로 빠짐"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "dev.example.com, PostgreSQL/SQLite, Jest·Playwright 등 테스트 환경·도구를 확정 사실처럼 기재",
+        "JWT, 애플/구글/이메일/게스트 조합을 확정 범위처럼 기재했으나 인증 방식은 미정",
+        "동시 사용자 200/500/1000명, 오류율 0.1%, 특정 API 경로 등 원문에 없는 수치·엔드포인트 기재"
+      ],
+      "omissions": [
+        "최근 기록 재사용 테스트가 상세 케이스로 빠짐",
+        "게스트 데이터와 로그인 계정 병합/계정 방식 컷오프 리스크 테스트 부족",
+        "분석 SDK 이벤트에 음식명·칼로리 미전송 검증이 별도 케이스로 부족"
+      ]
+    },
+    "better": "A",
+    "reason": "두 문서 모두 실무용 구조는 갖췄지만, 두 번째 문서는 미정 사항을 분리해 원문 불확실성을 더 잘 반영했다. 첫 번째는 환경·도구·성능 수치와 인증 방식 등을 확정 사실처럼 많이 써 정확성이 더 낮다.",
+    "usage": {
+      "prompt_tokens": 51102,
+      "completion_tokens": 1936,
+      "total_tokens": 53038,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1485,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "test-plan",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "2026-10-01 작성일과 2026-10-02~11-26 테스트 기간 등 구체 날짜를 확정처럼 기재",
+        "QA 팀 2명, Dev/Staging/Production URL, 장비 수량 등 회의에 없는 조직·환경 정보 기재",
+        "자동화 비율, 도구, 동시 사용자, 일부 성능 기준을 회의 근거 없이 확정값처럼 제시"
+      ],
+      "omissions": [
+        "후반부에서 식사당 사진 1장 첨부를 포함하는 방향으로 논의된 내용을 미정/후순위로만 처리",
+        "후반부 푸시 정책인 기록 완료 시 일일 알림 건너뜀, 사용자가 켠 경우 주간 리포트 푸시 주 1회 허용 내용 반영 부족",
+        "프로토타입 5~6명 테스트와 베타 20~30명 테스트를 구분한 후반부 테스트 계획 반영이 약함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "2026-10-01~11-25 테스트 기간과 단계별 날짜를 확정처럼 기재",
+        "게스트 모드를 인스코프 확정 기능처럼 기재했으나 계정 방식은 미정/확인 사항에 가까움",
+        "Android 10 이상, iOS 16 이상 및 특정 기기 모델을 확정 지원 범위처럼 기재"
+      ],
+      "omissions": [
+        "인증 방식 미정, 1주 차 컷오프, 카카오·이메일 포함 여부 논의의 불확실성 반영 부족",
+        "검색 품질 검증용 대표 메뉴 50개와 브랜드 메뉴 20개 테스트 세트 계획 누락",
+        "백업 복구 테스트, 서버 모니터링, 비용 한도/API 호출량 시나리오 등 운영성 테스트 항목 반영 부족"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 회의에 없는 구체값이 많지만 미정 표시가 비교적 많고, 기능·개인정보·삭제·리포트·성능·보안·리스크까지 테스트 계획 요소를 더 폭넓게 담았다. 두 번째는 간결하지만 일부 미정 사항을 확정처럼 쓰고 후반부 운영·테스트 세부 논의를 더 많이 빠뜨렸다.",
+    "usage": {
+      "prompt_tokens": 44209,
+      "completion_tokens": 2243,
+      "total_tokens": 46452,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1700,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "test-plan",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 5,
+      "usefulness": 5,
+      "fabrications": [
+        "퇴수 기준의 핵심 API p95 200ms는 원문에 없는 수치이며 원문/본문의 2초 목표와도 불일치함",
+        "태블릿 1종, 네트워크 제어 장비 1대 등 테스트 장비 구성을 사실처럼 제시함",
+        "보안 취약점 0건, 자동화 비율 30/60/80% 등 일부 품질 기준은 원문 근거 없이 목표값으로 제시됨"
+      ],
+      "omissions": [
+        "검색 입력 규칙인 2글자 이상, 300ms 디바운스, 공백 정규화 테스트가 범위에 구체적으로 반영되지 않음",
+        "주간 리포트 알림은 후반부에서 선택형 주 1회 가능성이 논의됐으나 제외 방향으로만 정리됨",
+        "UTC 저장·현지 날짜/KST 기준 등 날짜·시간대 검증 항목이 테스트 케이스로 충분히 구체화되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일·테스트 기간·상세 일정 날짜를 2026-10-01~11-25로 확정함",
+        "QA팀/보안 담당/개발팀장, 자동화 비율 100/80/70%, 커버리지 70~80% 등을 확정값처럼 제시함",
+        "dev.example.com/app.example.com, iPhone 14/15·Galaxy S22/23, 동시 사용자 500/1000명 등 구체 환경·부하 수치를 사실처럼 작성함"
+      ],
+      "omissions": [
+        "인증 방식이 애플·구글·이메일·게스트 후보로 미정이고 1주차 컷오프 대상이라는 점이 약함",
+        "프로토타입 5~6명과 베타 20~30명 분리, 테스트 동의·테스트 계정 분리 논의가 충분히 반영되지 않음",
+        "음식 정보 오류 신고와 운영 처리/출처 검증 흐름이 빠짐"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 미정/추정 필요 항목을 명확히 표시하고 회의의 핵심 리스크, 개인정보, 삭제, 사용성, 데이터 정합성 논의를 더 폭넓게 반영했다. 첫 번째 문서는 구조는 좋지만 날짜·인력·도구·자동화율 등 원문에 없는 확정값이 많아 정확성이 더 떨어진다.",
+    "usage": {
+      "prompt_tokens": 44209,
+      "completion_tokens": 2044,
+      "total_tokens": 46253,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1468,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "user-story",
+    "order": "AB",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 5,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 기획팀, 페르소나의 이름·연령·거주지 등은 원문에 없음",
+        "스토리 포인트와 P0/P1 우선순위를 확정값처럼 제시했으나 원문에서 산정되지 않음",
+        "게스트 시작과 애플/구글 로그인 포함을 확정 백로그처럼 작성했으나 계정 방식은 미확정 리스크였음"
+      ],
+      "omissions": [
+        "후반부에서 논의된 식사당 사진 1장 보조 첨부, 비동기 업로드, EXIF 제거·용량 제한 검토가 빠짐",
+        "이메일 로그인 포함 여부, 카카오 제외 검토 등 인증 후보 논의가 충분히 반영되지 않음",
+        "음식 정보 오류 신고, 문의 링크, 운영자가 사용자 기록을 임의 조회하지 않는 운영 원칙이 빠짐"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01과 페르소나의 이름·연령·직업·거주지 등은 원문에 없음",
+        "안드로이드 10 이상, iOS 16 이상 지원을 확정 요구사항처럼 썼으나 원문에서는 제안 후 보급률 확인 필요로 남음",
+        "애플/구글 로그인과 게스트 시작을 P0 기능처럼 확정했으나 로그인 방식은 이번 주 확정 예정인 미결정 사항이었음"
+      ],
+      "omissions": [
+        "저장 실패 시 입력값 유지, 요청 ID 기반 중복 저장 방지, 네트워크 오류·임시 저장 요구가 사용자 스토리로 빠짐",
+        "개인 음식 비공개, 음식 데이터 출처, 검색어·식단 데이터의 분석 도구 미전송 등 개인정보/데이터 품질 스토리가 부족함",
+        "기록 날짜 변경, 한 끼 여러 음식 항목 추가, 영양 정보 없음과 0 구분, 리포트의 누락 영양 안내 등 핵심 세부 조건이 빠짐"
+      ]
+    },
+    "better": "A",
+    "reason": "첫 번째 문서는 사진 첨부 등 일부 후반 결정 누락과 미확정 사항 확정 표현은 있지만, 회의에서 논의된 핵심 기록·리포트·알림·개인정보·데이터 품질을 훨씬 넓고 실행 가능한 사용자 스토리로 정리했다. 두 번째 문서는 더 간결하지만 중요 요구사항 누락이 많아 실무 백로그로 쓰기에는 부족하다.",
+    "usage": {
+      "prompt_tokens": 48161,
+      "completion_tokens": 2125,
+      "total_tokens": 50286,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "wbs",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일·시작일·종료일·프로젝트 코드(PRJ-001)를 확정값처럼 기재",
+        "프론트엔드/백엔드 개발자 각 1명 및 총공수 130일을 사실처럼 산정",
+        "외부 전송 금지 항목에 검색어까지 포함했으나 원문은 외부 API로 검색어 전달 가능성을 논의"
+      ],
+      "omissions": [
+        "후반부에서 MVP에 식사당 사진 1장 비동기 첨부를 포함하기로 한 논의 누락",
+        "리액트 네이티브 기반 iOS/안드로이드 동시 개발 결정 누락",
+        "첫 기록 2분 이내 75%, 베타 기록 흐름 95%, 크래시 없는 세션 99% 등 테스트 지표 반영 부족"
+      ]
+    },
+    "B": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일·종료일·프로젝트 코드(PRJ-001)를 확정값처럼 기재",
+        "총 기간 9주 63일을 확정 일정처럼 표현했으나 원문은 8주 목표와 심사 버퍼 논의 수준",
+        "PM을 미정으로 기재했으나 회의상 김PM이 PM 역할을 수행"
+      ],
+      "omissions": [
+        "베타 무료, 기본 기록·주간 리포트 무료, 광고/기록 데이터 기반 제휴 금지 원칙이 명시적으로 부족",
+        "지원 OS 후보(iOS 16 이상, Android 10 이상)와 기기별 테스트 범위 누락",
+        "계정 삭제·백업 보존·로그 마스킹 등 개인정보 운영 세부 작업이 다소 축약됨"
+      ]
+    },
+    "better": "B",
+    "reason": "두 번째 문서가 회의의 구체 논의사항인 React Native, 사진 1장 첨부, 검색 디바운스, 테스트 지표, 7주차 제출 등 최신 범위를 더 잘 반영한다. 두 문서 모두 임의 날짜와 코드가 있으나, 첫 번째는 후반부 결정과 상충되는 범위 누락이 더 크다.",
+    "usage": {
+      "prompt_tokens": 45569,
+      "completion_tokens": 2026,
+      "total_tokens": 47595,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "user-story",
+    "order": "BA",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 기획팀, 상세 페르소나 인구통계/이름/연령/직업은 원문에 없음",
+        "스토리 포인트와 일부 P0/P1 우선순위는 회의에서 실제 추정·확정되지 않음",
+        "US-010의 한 끼 항목 일괄 저장 흐름은 원문 후반의 항목별 즉시 저장 결정과 어긋남"
+      ],
+      "omissions": [
+        "후반부에서 MVP 포함으로 정리된 식사당 사진 1장 첨부, 비동기 업로드, 자동 인식 제외 스토리가 빠짐",
+        "이메일 로그인 검토 및 카카오 제외/인증 방식 컷오프 등 인증 범위 논의가 충분히 반영되지 않음",
+        "음식 정보 오류 신고, API 라이선스·비용·계약 조건 확인 관련 사용자/운영 스토리가 부족함"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일 2026-10-01, 상세 페르소나 인구통계/이름/연령/직업은 원문에 없음",
+        "스토리 포인트와 P0/P1 우선순위 수치는 회의에서 산정되지 않음",
+        "게스트 시작 및 애플/구글 로그인을 P0 확정처럼 작성했으나 로그인 방식은 미확정/추가 검토 사항"
+      ],
+      "omissions": [
+        "한 끼에 여러 음식 항목 추가, 항목별 즉시 저장, 날짜/섭취시각 변경 요구가 빠짐",
+        "저장 실패 시 입력값 유지, 재시도, 중복 저장 방지 등 네트워크 오류 대응이 빠짐",
+        "개인 음식 비공개, 외부 분석 도구로 음식명/칼로리 미전송, 데이터 출처·라이선스 등 개인정보/데이터 품질 스토리가 부족함"
+      ]
+    },
+    "better": "A",
+    "reason": "두 문서 모두 일부 미확정 사항과 임의 수치가 있지만, 두 번째 문서는 기록 실패·중복 방지, 개인정보, 개인 음식 비공개, 주간 리포트 계산 기준 등 회의의 핵심 실무 논의를 더 폭넓게 사용자 스토리로 분해했다. 첫 번째는 구조는 깔끔하지만 MVP의 중요한 예외 흐름과 데이터/개인정보 요구가 많이 빠져 있다.",
+    "usage": {
+      "prompt_tokens": 48162,
+      "completion_tokens": 2101,
+      "total_tokens": 50263,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1536,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "wbs",
+    "order": "BA",
+    "A": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 3,
+      "fabrications": [
+        "작성일·시작일·종료일·프로젝트 코드(PRJ-001)를 원문에 없는 확정값으로 기재",
+        "프론트엔드 개발자와 백엔드 개발자를 별도 전담 인력처럼 산정했으나 원문상 전담 개발자는 최개발 중심의 소수 인력",
+        "리스크 대응에 '검색어 외부 전송 금지'라고 썼으나 원문은 외부 API 검색어 전달 가능성을 전제로 조건 확인 및 사용자 ID 미전송을 논의"
+      ],
+      "omissions": [
+        "후반부에서 MVP Must로 정리된 식사당 사진 1장 첨부 기능이 범위와 WBS에 빠짐",
+        "React Native 기반 iOS·Android 동시 개발, 지원 OS/기기 테스트 범위가 충분히 반영되지 않음",
+        "식품 API 비교표, 검색 테스트 세트, 라이선스·비용·캐시 정책 등 데이터 소스 검증 작업이 구체성이 낮음"
+      ]
+    },
+    "B": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일·시작일·종료일·프로젝트 코드(PRJ-001)를 원문에 없는 확정값으로 기재",
+        "PM을 '미정'으로 기재했으나 회의상 김PM이 진행·정리 담당",
+        "베타 초기 월 30만 원을 제약사항처럼 기재했으나 원문에서는 검토용 목표/가설에 가까움"
+      ],
+      "omissions": [
+        "식사 사진 첨부 포함 시 필요한 EXIF 제거, 스토리지/썸네일/업로드 실패 처리 작업이 부족함",
+        "기록 날짜·시간 수정, 섭취일과 생성시각 분리 등 날짜 처리 작업이 상세 WBS에 부족함",
+        "음식 정보 오류 신고 및 운영 처리 프로세스가 WBS 상세에 거의 없음"
+      ]
+    },
+    "better": "B",
+    "reason": "첫 번째 문서는 원문 핵심 결정사항과 리스크를 더 많이 반영하고 WBS 산출물·마일스톤도 비교적 구체적입니다. 다만 두 문서 모두 원문에 없는 날짜와 프로젝트 코드를 확정값처럼 쓴 점은 감점 요인입니다.",
+    "usage": {
+      "prompt_tokens": 45570,
+      "completion_tokens": 2055,
+      "total_tokens": 47625,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1537,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "wireframe",
+    "order": "BA",
+    "A": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 5,
+      "fabrications": [
+        "데스크톱·태블릿 전용 레이아웃과 호버 상태를 상세 정의했으나 회의는 모바일 앱 중심이며 확정된 요구가 아님",
+        "저장 확인 모달을 P0로 둔 것은 즉시 저장/빠른 기록 방향과 다소 어긋나며 회의에서 일반 저장 확인은 확정되지 않음",
+        "목표 설정에서 탄수화물·단백질·지방 목표 입력을 화면 기능처럼 제시했으나 MVP UI는 주로 칼로리 우선으로 논의됨"
+      ],
+      "omissions": [
+        "회의 후반부에서 식사당 사진 1장 첨부를 MVP Must로 포함하는 방향이 나왔는데 ‘추정 필요’로 남김",
+        "사진 첨부가 포함될 경우의 업로드 실패, EXIF 제거, 용량 제한, 비동기 처리 화면이 상세 와이어프레임에 부족함",
+        "식사 항목별 즉시 저장과 한 끼 여러 음식 추가 구조가 일부 플로우에서 ‘다음/저장’ 중심으로 모호하게 표현됨"
+      ]
+    },
+    "B": {
+      "accuracy": 3,
+      "coverage": 3,
+      "usefulness": 4,
+      "fabrications": [
+        "온보딩 알림 선택에서 ‘저녁 8시’가 기본 선택된 것으로 표시했으나 회의에서는 기본 꺼짐/명시적 선택 필요로 정리됨",
+        "로그인 조합을 애플·구글·이메일·게스트 지원처럼 확정적으로 표현했으나 회의에서는 최종 조합 미확정/이번 주 확인 사항",
+        "데스크톱·태블릿 반응형 및 하단 탭/색상/작성일 등 일부 세부 스펙을 확정 사실처럼 제시"
+      ],
+      "omissions": [
+        "선택적 목표 설정 화면과 자동 권장 칼로리 제외, 의료 조언처럼 보이지 않게 하는 안내가 부족함",
+        "알림 설정 화면의 권한 상태, 기본 꺼짐, 하루 1회, 민감 정보 미표시 등 상세 정책이 부족함",
+        "개인정보/계정 설정, 데이터 삭제, 외부 API 검색어 처리, 저장 실패·네트워크 오류 상태 화면이 충분히 분리되지 않음"
+      ]
+    },
+    "better": "A",
+    "reason": "두 번째 문서는 주요 화면, 상태, 오류 처리, 개인정보·알림·계정 설정까지 더 폭넓게 다루고 불확정 항목도 비교적 명시해 실무 활용성이 높습니다. 다만 사진 첨부 최종 범위와 모바일 중심 요구를 더 정확히 반영할 필요가 있습니다.",
+    "usage": {
+      "prompt_tokens": 47031,
+      "completion_tokens": 1616,
+      "total_tokens": 48647,
+      "prompt_tokens_details": {
+        "cached_tokens": 29440,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1025,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  {
+    "docType": "wireframe",
+    "order": "AB",
+    "A": {
+      "accuracy": 3,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "작성일 2026-10-01, 작성자 디자인팀 등 문서 메타를 사실처럼 기재",
+        "데스크톱/태블릿 레이아웃과 상세 px 규격을 확정된 요구처럼 정의",
+        "목표 설정에서 탄수화물·단백질·지방 목표 입력 UI를 제공하는 것으로 구체화"
+      ],
+      "omissions": [
+        "후반부에서 논의된 식사당 사진 1장 첨부, 비동기 업로드, 실패 처리 흐름 반영 부족",
+        "주간 리포트 상세 와이어프레임이 실제 화면 수준으로 작성되지 않음",
+        "홈 날짜 이동·과거 날짜 기록/수정 흐름이 충분히 반영되지 않음"
+      ]
+    },
+    "B": {
+      "accuracy": 4,
+      "coverage": 4,
+      "usefulness": 4,
+      "fabrications": [
+        "온보딩 알림 선택에서 ‘저녁 8시’가 기본 선택된 것처럼 표현했으나 회의에서는 기본 꺼짐이 안전하다고 정리",
+        "게스트 모드를 ‘로컬 저장 모드’로 즉시 진입한다고 단정했으나 저장 방식과 병합 방식은 미확정",
+        "애플·구글·이메일·게스트 지원을 확정처럼 썼으나 로그인 조합은 이번 주 확정 예정인 리스크 항목"
+      ],
+      "omissions": [
+        "알림 설정 상세 화면의 권한 상태, 기록 시 알림 건너뜀, 주간 리포트 알림 제외/선택 정책 반영 부족",
+        "개인정보 동의, 외부 API 검색어 처리, 데이터 삭제/계정 탈퇴 흐름의 상세 와이어프레임 부족",
+        "선택적 목표 설정과 목표 없이 사용하기 흐름이 별도 화면으로 충분히 구체화되지 않음"
+      ]
+    },
+    "better": "B",
+    "reason": "두 문서 모두 일부 미정 사항을 확정처럼 쓴 부분이 있지만, 두 번째 문서는 모바일 MVP 핵심 흐름과 후반부 결정사항인 사진 1장 첨부, 즉시 저장, 주간 리포트 구성을 더 잘 반영했다. 첫 번째 문서는 구조는 풍부하지만 데스크톱 등 불필요한 확장이 많고 사진·리포트 핵심 화면 반영이 약하다.",
+    "usage": {
+      "prompt_tokens": 47030,
+      "completion_tokens": 2568,
+      "total_tokens": 49598,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2039,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  }
+]

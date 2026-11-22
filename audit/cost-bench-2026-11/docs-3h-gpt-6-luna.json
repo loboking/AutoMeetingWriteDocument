@@ -1,0 +1,335 @@
+{
+  "totalSec": 1087.534,
+  "transcriptChars": 54000,
+  "timing": {
+    "summarize": 123.782,
+    "user-story": 122.52,
+    "prd": 238.877,
+    "flowchart": 103.076,
+    "feature-list": 149.43,
+    "screen-list": 94.024,
+    "database": 112.518,
+    "storyboard": 75.548,
+    "ia": 99.231,
+    "api-spec": 100.622,
+    "test-plan": 97.68,
+    "wireframe": 101.324,
+    "deployment": 74.399,
+    "wbs": 107.085,
+    "test-case": 110.989
+  },
+  "status": {
+    "user-story": "ok",
+    "prd": "ok",
+    "flowchart": "ok",
+    "feature-list": "ok",
+    "screen-list": "ok",
+    "database": "ok",
+    "storyboard": "ok",
+    "ia": "ok",
+    "api-spec": "ok",
+    "test-plan": "ok",
+    "wireframe": "ok",
+    "deployment": "ok",
+    "wbs": "ok",
+    "test-case": "ok"
+  },
+  "usageLog": [
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 6033,
+      "outputTokens": 2138,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 267
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 5927,
+      "outputTokens": 3260,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 459
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 6024,
+      "outputTokens": 3158,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 310
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 5992,
+      "outputTokens": 2681,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 295
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 6019,
+      "outputTokens": 2938,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 388
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-6-luna",
+      "inputTokens": 2751,
+      "outputTokens": 2325,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 211
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 44777,
+      "outputTokens": 1026,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 200
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 906,
+      "outputTokens": 281,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 156
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 42232,
+      "outputTokens": 798,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 219
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 43698,
+      "outputTokens": 2565,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 313
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 44611,
+      "outputTokens": 2135,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 143
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 47572,
+      "outputTokens": 1417,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 383
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 46681,
+      "outputTokens": 2605,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 410
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 48807,
+      "outputTokens": 5557,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 342
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 49833,
+      "outputTokens": 2100,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 255
+    },
+    {
+      "docType": "user-story",
+      "model": "gpt-6-luna",
+      "inputTokens": 46474,
+      "outputTokens": 18067,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 393
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 47988,
+      "outputTokens": 2984,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 193
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 47902,
+      "outputTokens": 1911,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 203
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 50878,
+      "outputTokens": 5792,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 366
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 53477,
+      "outputTokens": 3786,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 606
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 46764,
+      "outputTokens": 1707,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 300
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 47907,
+      "outputTokens": 2195,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 287
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-6-luna",
+      "inputTokens": 47441,
+      "outputTokens": 2352,
+      "cachedInputTokens": 30922,
+      "reasoningTokens": 236
+    },
+    {
+      "docType": "flowchart",
+      "model": "gpt-6-luna",
+      "inputTokens": 46862,
+      "outputTokens": 15742,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 318
+    },
+    {
+      "docType": "feature-list",
+      "model": "gpt-6-luna",
+      "inputTokens": 45600,
+      "outputTokens": 23218,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 433
+    },
+    {
+      "docType": "screen-list",
+      "model": "gpt-6-luna",
+      "inputTokens": 69061,
+      "outputTokens": 14696,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 600
+    },
+    {
+      "docType": "database",
+      "model": "gpt-6-luna",
+      "inputTokens": 69852,
+      "outputTokens": 18387,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 222
+    },
+    {
+      "docType": "storyboard",
+      "model": "gpt-6-luna",
+      "inputTokens": 61333,
+      "outputTokens": 11039,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 351
+    },
+    {
+      "docType": "ia",
+      "model": "gpt-6-luna",
+      "inputTokens": 60433,
+      "outputTokens": 15299,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 282
+    },
+    {
+      "docType": "api-spec",
+      "model": "gpt-6-luna",
+      "inputTokens": 84990,
+      "outputTokens": 15846,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 436
+    },
+    {
+      "docType": "test-plan",
+      "model": "gpt-6-luna",
+      "inputTokens": 84734,
+      "outputTokens": 14036,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 357
+    },
+    {
+      "docType": "wireframe",
+      "model": "gpt-6-luna",
+      "inputTokens": 76562,
+      "outputTokens": 15241,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 318
+    },
+    {
+      "docType": "deployment",
+      "model": "gpt-6-luna",
+      "inputTokens": 117874,
+      "outputTokens": 11154,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 185
+    },
+    {
+      "docType": "wbs",
+      "model": "gpt-6-luna",
+      "inputTokens": 100663,
+      "outputTokens": 16707,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 410
+    },
+    {
+      "docType": "test-case",
+      "model": "gpt-6-luna",
+      "inputTokens": 98884,
+      "outputTokens": 17257,
+      "cachedInputTokens": 30942,
+      "reasoningTokens": 254
+    }
+  ],
+  "chars": {
+    "user-story": 34692,
+    "prd": 62832,
+    "flowchart": 29233,
+    "feature-list": 44346,
+    "screen-list": 27864,
+    "database": 44693,
+    "storyboard": 19953,
+    "ia": 32105,
+    "api-spec": 34543,
+    "test-plan": 25307,
+    "wireframe": 33404,
+    "deployment": 20532,
+    "wbs": 28385,
+    "test-case": 32445
+  }
+}

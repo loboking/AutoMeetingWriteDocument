@@ -6,11 +6,11 @@ import { it, vi, expect } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const OUT = path.resolve(process.env.FULL_OUT!);
-const usageLog: { docType: string; model: string; inputTokens: number; outputTokens: number }[] = [];
+const usageLog: { docType: string; model: string; inputTokens: number; outputTokens: number; cachedInputTokens?: number; reasoningTokens?: number }[] = [];
 vi.mock('@/lib/apiAuth', () => ({ requireUser: vi.fn(async () => ({ user: { id: 'user-bench' } })) }));
 vi.mock('@/lib/tokenUsage', () => ({
-  recordTokenUsage: vi.fn(async (r: { docType?: string; op?: string; model: string; usage?: { inputTokens: number; outputTokens: number } }) => {
-    usageLog.push({ docType: r.docType || r.op || '?', model: r.model, inputTokens: r.usage?.inputTokens ?? 0, outputTokens: r.usage?.outputTokens ?? 0 });
+  recordTokenUsage: vi.fn(async (r: { docType?: string; op?: string; model: string; usage?: { inputTokens: number; outputTokens: number; cachedInputTokens?: number; reasoningTokens?: number } }) => {
+    usageLog.push({ docType: r.docType || r.op || '?', model: r.model, inputTokens: r.usage?.inputTokens ?? 0, outputTokens: r.usage?.outputTokens ?? 0, cachedInputTokens: r.usage?.cachedInputTokens, reasoningTokens: r.usage?.reasoningTokens });
   }),
 }));
 vi.mock('@/lib/usageMetering', () => ({
@@ -28,7 +28,8 @@ const req = (p: string, body: unknown) =>
 
 // 1시간 분량 가상 회의록. 한 번 만들면 audit/model-bench/transcript.txt에 캐시 → 모델 간 동일 입력 보장.
 async function makeTranscript(): Promise<string> {
-  const cached = path.resolve('audit/model-bench/transcript.txt');
+  // TRANSCRIPT로 장시간 회의 원문 등 다른 입력을 지정할 수 있다.
+  const cached = path.resolve(process.env.TRANSCRIPT || 'audit/model-bench/transcript.txt');
   if (fs.existsSync(cached)) return fs.readFileSync(cached, 'utf8');
   const halves: string[] = [];
   for (const part of ['전반부(0~30분)', '후반부(30~60분)']) {
@@ -53,24 +54,36 @@ it('full', async () => {
   const status: Record<string, string> = {};
 
   const ts = Date.now();
-  const sres = await summarize(req('/api/summarize', { text: transcript }));
-  const sjson = await sres.json();
+  // 무료 등급 키는 과부하(503)·한도(429)가 잦아 요약도 재시도한다(최대 5회, 60초 간격).
+  let sjson: { summary?: unknown } = {};
+  for (let attempt = 0; attempt < 6; attempt++) {
+    sjson = await (await summarize(req('/api/summarize', { text: transcript }))).json();
+    if (sjson.summary) break;
+    await new Promise((r) => setTimeout(r, 60_000));
+  }
   timing.summarize = (Date.now() - ts) / 1000;
   if (!sjson.summary) throw new Error('요약 실패: ' + JSON.stringify(sjson).slice(0, 300));
   const summary = sjson.summary;
   fs.writeFileSync(OUT + '/summary.json', JSON.stringify(summary, null, 2));
   const meetingInfo = { title: '신규 모바일 식단 기록 앱 킥오프', date: '2026-10-01' };
 
-  // 앱과 동일: 의존 레벨 순, 레벨 안에서 동시 2개.
+  // 앱과 동일: 의존 레벨 순, 레벨 안에서 동시 2개(BENCH_BATCH로 조정).
+  const BATCH = Number(process.env.BENCH_BATCH || 2);
   for (const level of topoSortLevels()) {
-    for (let i = 0; i < level.length; i += 2) {
-      await Promise.all(level.slice(i, i + 2).map(async (docType: DocType) => {
+    for (let i = 0; i < level.length; i += BATCH) {
+      await Promise.all(level.slice(i, i + BATCH).map(async (docType: DocType) => {
         const contextDocs: Record<string, string> = {};
         for (const dep of DEPENDENCIES[docType] || []) if (docs[dep]) contextDocs[dep] = docs[dep];
         const td = Date.now();
         try {
-          const res = await generateDoc(req('/api/generate-doc', { docType, summary, transcript, meetingInfo, contextDocs, review: false, meetingId: 'bench' }));
-          const j = await res.json();
+          // 공급자 분당 한도(429)는 측정 대상이 아니므로 기다렸다 재시도한다.
+          let res: Response, j: { content?: string; partial?: { missing: unknown }; reason?: string };
+          for (let attempt = 0; ; attempt++) {
+            res = await generateDoc(req('/api/generate-doc', { docType, summary, transcript, meetingInfo, contextDocs, review: false, meetingId: 'bench' }));
+            j = await res.json();
+            if (res.status < 500 || attempt >= 5) break; // 429·503 등 서버 오류는 재시도
+            await new Promise((r) => setTimeout(r, 60_000));
+          }
           timing[docType] = (Date.now() - td) / 1000;
           if (res.status !== 200 || !j.content) { status[docType] = `HTTP ${res.status} ${JSON.stringify(j).slice(0, 120)}`; return; }
           docs[docType] = j.content; status[docType] = j.partial ? `partial(${j.partial.missing})` : 'ok';

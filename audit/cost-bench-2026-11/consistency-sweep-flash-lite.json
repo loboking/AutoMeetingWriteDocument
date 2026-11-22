@@ -1,0 +1,333 @@
+[
+  {
+    "scenario": "schedule",
+    "rows": [
+      {
+        "doc": "prd",
+        "role": "source",
+        "checkTerms": [
+          "8주",
+          "8주차",
+          "6주차",
+          "7주차"
+        ],
+        "staleBefore": 40,
+        "staleAfter": 15,
+        "freshAfter": 43,
+        "reply": "출시 일정을 8주에서 10주로 변경하고, 이에 맞춰 기능 동결, 베타 테스트 및 스토어 제출 일정을 연장했습니다. (일부 5곳은 원문에서 찾지 못해 건너뛰었어요) 같은 변경이 필요한 48곳을 문서 전체에서 더 찾아 고쳤어요. (옛 표현이 남은 17곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "swept": 48,
+        "remaining": [
+          {
+            "n": 146,
+            "text": "   - 기한: **8주차 초 기능 동결**, **10주차 말 스토어 제출**"
+          },
+          {
+            "n": 214,
+            "text": "   - 기한: **8주차 안정화 시점**"
+          },
+          {
+            "n": 1025,
+            "text": " | 2단계 | 개발 | 5주 | 킥오프 기준 3주차 시작 | 킥오프 기준 8주차 종료 | 최개발 | 1단계 완료 | 핵심 기록 기능, 검색, 직접 입력, 홈, 리포트, 알림 설정, 데이터 구조, 서버 연동 |"
+          },
+          {
+            "n": 1031,
+            "text": "- 회의에서 **기능 동결 시점은 8주차 초**가 더 안전하다는 의견이 있었으므로, 개발 단계의 실질적 완료 목표는 **8주차 초~중반**으로 보는 것이 합리적입니다."
+          },
+          {
+            "n": 1260,
+            "text": " | 제품 | MVP 출시 후보 수준 도달 | 10주차 출시 후보 주간 | 기능 동결, 베타 검증, 스토어 제출 완료 여부 확인 | 10주차 | 회의에서 10주 안에 출시 가능한 범위를 정리하고, 8주차 초 기능 동결, 9~10주차 베타 및 스토어 제출, 10주차 출시 후보 주간으로 수정 반영함 |"
+          },
+          {
+            "n": 1261,
+            "text": " | 제품 | 핵심 기록 흐름 완료 | 기록 추가, 수정, 삭제 가능 | 주요 식사 기록 흐름 테스트 통과 여부 | 7주차~8주차 | 식사 기록 생성·수정·삭제를 MVP 핵심 범위로 정리함 |"
+          },
+          {
+            "n": 1262,
+            "text": " | 사용자 | 첫 기록 완료 시간 | 2분 이내 | 프로토타입 및 베타 테스트에서 첫 실행 후 첫 기록 완료까지 걸린 시간 측정 | 3주차~8주차 | 첫 기록을 2분 이내에 완료하는 목표가 회의에서 논의됨 |"
+          },
+          {
+            "n": 1263,
+            "text": " | 사용자 | 첫 기록 완료율 가설 | 75% 이상 | 테스트 참여자 중 2분 이내 첫 기록 완료 비율 집계 | 3주차~8주차 | 첫 기록 2분 이내 완료 비율 75% 이상이라는 가설이 제시됨 |"
+          },
+          {
+            "n": 1265,
+            "text": " | 사용자 | 주간 리포트 재확인 가능 | 지난 7일 기준 리포트 확인 가능 | 리포트 화면 진입 후 지난 7일 기록과 평균을 확인할 수 있는지 점검 | 7주차~8주차 | MVP 성공 기준에 주간 리포트 재확인이 포함됨 |"
+          },
+          {
+            "n": 1266,
+            "text": " | 제품 | 검색 시작 글자 수 | 2글자 이상 | 검색 입력 검증 및 검색 호출 조건 점검 | 4주차~7주차 | 검색은 두 글자 이상으로 논의됨 |"
+          },
+          {
+            "n": 1267,
+            "text": " | 제품 | 검색 디바운스 | 300밀리초 | 검색 호출 지연 시간 측정 | 4주차~7주차 | 300밀리초 정도의 디바운스가 논의됨 |"
+          },
+          {
+            "n": 1268,
+            "text": " | 제품 | 음식 검색 실패 시 직접 입력 전환 | 가능해야 함 | 검색 결과 없음 상태에서 직접 입력 흐름으로 이동 가능한지 확인 | 4주차~7주차 | 검색 결과가 없을 때 직접 입력으로 자연스럽게 넘어가기로 논의됨 |"
+          },
+          {
+            "n": 1269,
+            "text": " | 제품 | 알림 발송 빈도 | 하루 최대 1회 | 알림 스케줄과 실제 발송 로그 점검 | 7주차~8주차 | 하루 최대 한 번, 사용자가 정한 시간의 1회 알림으로 정리됨 |"
+          },
+          {
+            "n": 1271,
+            "text": " | 제품 | 주간 리포트 기준 | 월요일 0시~일요일 23시 59분 | 리포트 집계 기간과 화면 표시 기준 일치 여부 확인 | 7주차~8주차 | 한국 시간 기준으로 월요일 0시부터 일요일 23시 59분으로 정리됨 |"
+          },
+          {
+            "n": 1274,
+            "text": " | 품질 | 검색 API 응답 속도 | 대부분 2초 이내 | 검색 요청 응답 시간 모니터링 | 8주차~10주차 | 검색 API 응답 대부분 2초 이내라는 품질 기준이 제시됨 |"
+          },
+          {
+            "n": 1280,
+            "text": " | 베타 | 사내·외부 테스트 규모 | 사내 10명, 외부 10명 정도로 | 참여 인원 집계 | 8주차~10주차 | 사내 10명, 외부 10명 정도로 테스트하자는 논의가 있었음 |"
+          },
+          {
+            "n": 1281,
+            "text": " | 운영 | 검색 테스트 세트 | 대표 메뉴 50개, 브랜드 상품 20개 | 테스트 세트 구성 및 검색 성공 여부 확인 | 1주차~8주차 | 검색 테스트용 메뉴 50개, 브랜드 상품 20개가 언급됨 |"
+          }
+        ],
+        "linesAdded": 52,
+        "linesRemoved": 52,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 27924,
+            "outputTokens": 4065,
+            "cachedInputTokens": 24544
+          },
+          {
+            "op": "edit-patch",
+            "inputTokens": 4180,
+            "outputTokens": 1831
+          },
+          {
+            "op": "edit-patch",
+            "inputTokens": 3457,
+            "outputTokens": 1798
+          }
+        ]
+      },
+      {
+        "doc": "api-spec",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 0,
+        "reply": "API명세: 바꿀 곳이 없었어요.",
+        "status": 200,
+        "mode": "chat",
+        "rewritten": false,
+        "partial": false,
+        "swept": 0,
+        "remaining": [],
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "calls": []
+      },
+      {
+        "doc": "database",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 0,
+        "freshAfter": 1,
+        "reply": "DB설계: 1곳을 고쳤어요.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 1,
+        "remaining": [],
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 1950,
+            "outputTokens": 39
+          }
+        ]
+      },
+      {
+        "doc": "deployment",
+        "role": "cascade",
+        "staleBefore": 5,
+        "staleAfter": 0,
+        "freshAfter": 5,
+        "reply": "배포가이드: 6곳을 고쳤어요.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 6,
+        "remaining": [],
+        "linesAdded": 5,
+        "linesRemoved": 5,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 2096,
+            "outputTokens": 150
+          },
+          {
+            "op": "edit-patch",
+            "inputTokens": 1993,
+            "outputTokens": 48
+          }
+        ]
+      },
+      {
+        "doc": "feature-list",
+        "role": "cascade",
+        "staleBefore": 5,
+        "staleAfter": 0,
+        "freshAfter": 6,
+        "reply": "기능목록: 5곳을 고쳤어요.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 5,
+        "remaining": [],
+        "linesAdded": 5,
+        "linesRemoved": 5,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 2077,
+            "outputTokens": 130
+          }
+        ]
+      },
+      {
+        "doc": "test-case",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 0,
+        "freshAfter": 1,
+        "reply": "테스트케이스: 1곳을 고쳤어요.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 1,
+        "remaining": [],
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 1940,
+            "outputTokens": 24
+          }
+        ]
+      },
+      {
+        "doc": "test-plan",
+        "role": "cascade",
+        "staleBefore": 4,
+        "staleAfter": 1,
+        "freshAfter": 5,
+        "reply": "테스트계획: 6곳을 고쳤어요. (옛 표현이 남은 1곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 6,
+        "remaining": [
+          {
+            "n": 59,
+            "text": "테스트는 “나중에 몰아서 하는 방식”이 아니라, 기능이 나오는 즉시 검증하는 방식으로 운영한다. 기능 동결 시점이 9주차 초로 정리되었으므로, 8주차까지는 결함을 최대한 앞단에서 찾아야 한다. 이후 9주차에는 통합과 리포트, 알림, 삭제 흐름을 묶어서 검증하고, 10주차에는 베타 수준의 실제 사용 시나리오를 돌린다."
+          }
+        ],
+        "linesAdded": 5,
+        "linesRemoved": 5,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 2441,
+            "outputTokens": 529
+          },
+          {
+            "op": "edit-patch",
+            "inputTokens": 2059,
+            "outputTokens": 116
+          }
+        ]
+      },
+      {
+        "doc": "user-story",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 0,
+        "reply": "시나리오 정의서: 바꿀 곳이 없었어요.",
+        "status": 200,
+        "mode": "chat",
+        "rewritten": false,
+        "partial": false,
+        "swept": 0,
+        "remaining": [],
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "calls": []
+      },
+      {
+        "doc": "wbs",
+        "role": "cascade",
+        "staleBefore": 8,
+        "staleAfter": 0,
+        "freshAfter": 9,
+        "reply": "WBS: 8곳을 고쳤어요.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "swept": 8,
+        "remaining": [],
+        "linesAdded": 8,
+        "linesRemoved": 8,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 2373,
+            "outputTokens": 421
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "barcode",
+    "rows": [
+      {
+        "doc": "feature-list",
+        "role": "source",
+        "checkTerms": [],
+        "staleBefore": 0,
+        "staleAfter": 0,
+        "freshAfter": 0,
+        "reply": "바코드 스캔 기능은 현재 문서의 16개 기능 목록에 포함되어 있지 않아, 해당 내용을 반영하기 위해 기능 추가 또는 관련 항목 수정이 필요합니다. 혹시 바코드 스캔 기능을 새로 추가하거나 기존 검색 기능(F-005)에 반영해야 할까요? 원하시는 방향을 알려주시면 즉시 수정해 드리겠습니다.",
+        "status": 200,
+        "mode": "chat",
+        "rewritten": false,
+        "partial": false,
+        "swept": 0,
+        "remaining": [],
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "calls": [
+          {
+            "op": "chat",
+            "inputTokens": 11985,
+            "outputTokens": 84,
+            "cachedInputTokens": 8167
+          }
+        ]
+      }
+    ]
+  }
+]

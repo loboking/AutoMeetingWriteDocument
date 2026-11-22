@@ -1,0 +1,250 @@
+[
+  {
+    "docType": "prd",
+    "expect": "chat",
+    "instruction": "이 기획서에서 가장 위험한 가정이 뭐야?",
+    "status": 200,
+    "mode": "chat",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": false,
+    "docChars": 51636,
+    "seconds": 2.995,
+    "calls": [
+      {
+        "op": "chat",
+        "docType": "prd",
+        "inputTokens": 28221,
+        "outputTokens": 173,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "prd",
+    "expect": "patch",
+    "instruction": "출시 일정을 8주에서 10주로 바꾸고 관련 일정도 맞춰줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 51636,
+    "seconds": 7.067,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "prd",
+        "inputTokens": 28228,
+        "outputTokens": 1642,
+        "cachedInputTokens": 28032
+      }
+    ]
+  },
+  {
+    "docType": "prd",
+    "expect": "patch",
+    "instruction": "목표 지표 표에 \"측정 방법\" 열을 추가해줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 51636,
+    "seconds": 4.936,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "prd",
+        "inputTokens": 28223,
+        "outputTokens": 826,
+        "cachedInputTokens": 28032
+      }
+    ]
+  },
+  {
+    "docType": "feature-list",
+    "expect": "patch",
+    "instruction": "바코드 스캔 기능은 2차로 미뤄줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 19825,
+    "seconds": 2.235,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "feature-list",
+        "inputTokens": 11289,
+        "outputTokens": 273,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "feature-list",
+    "expect": "patch",
+    "instruction": "각 기능에 담당자 칸을 넣고 비워둬",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 19825,
+    "seconds": 2.181,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "feature-list",
+        "inputTokens": 11287,
+        "outputTokens": 295,
+        "cachedInputTokens": 11136
+      }
+    ]
+  },
+  {
+    "docType": "wbs",
+    "expect": "patch",
+    "instruction": "QA 기간을 1주 늘려줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": true,
+    "changed": true,
+    "docChars": 15907,
+    "seconds": 5.267,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "wbs",
+        "inputTokens": 9907,
+        "outputTokens": 876,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "user-story",
+    "expect": "patch",
+    "instruction": "관리자 사용자 스토리를 2개 추가해줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 25350,
+    "seconds": 2.226,
+    "calls": [
+      {
+        "op": "edit-patch",
+        "docType": "user-story",
+        "inputTokens": 13354,
+        "outputTokens": 332,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "prd",
+    "expect": "rewrite",
+    "instruction": "전체적으로 다시 검토해서 품질을 높여줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": true,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 51636,
+    "seconds": 98.582,
+    "calls": [
+      {
+        "op": "chat",
+        "docType": "prd",
+        "inputTokens": 28220,
+        "outputTokens": 123,
+        "cachedInputTokens": 28032
+      },
+      {
+        "op": "edit-rewrite",
+        "docType": "prd",
+        "inputTokens": 27782,
+        "outputTokens": 28258,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "feature-list",
+    "expect": "rewrite",
+    "instruction": "문서 전체를 더 간결하게 다시 써줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": true,
+    "searched": false,
+    "partial": false,
+    "changed": true,
+    "docChars": 19825,
+    "seconds": 37.075,
+    "calls": [
+      {
+        "op": "chat",
+        "docType": "feature-list",
+        "inputTokens": 11285,
+        "outputTokens": 84,
+        "cachedInputTokens": 11136
+      },
+      {
+        "op": "edit-rewrite",
+        "docType": "feature-list",
+        "inputTokens": 10849,
+        "outputTokens": 10288,
+        "cachedInputTokens": 0
+      }
+    ]
+  },
+  {
+    "docType": "prd",
+    "expect": "research",
+    "instruction": "국내 식단 기록 앱 경쟁사 현황을 실제 서비스 기준으로 추가해줘",
+    "status": 200,
+    "mode": "edit",
+    "rewritten": false,
+    "searched": true,
+    "partial": false,
+    "changed": true,
+    "docChars": 51636,
+    "seconds": 7.358,
+    "calls": [
+      {
+        "op": "chat",
+        "docType": "prd",
+        "inputTokens": 28225,
+        "outputTokens": 108,
+        "cachedInputTokens": 28032
+      },
+      {
+        "op": "research",
+        "docType": "prd",
+        "inputTokens": 125,
+        "outputTokens": 225,
+        "cachedInputTokens": 0
+      },
+      {
+        "op": "research",
+        "docType": "prd",
+        "inputTokens": 27974,
+        "outputTokens": 607,
+        "cachedInputTokens": 0
+      }
+    ]
+  }
+]

@@ -4,6 +4,7 @@ import { llmComplete } from '@/lib/llm';
 import { DOCUMENTS } from '@/lib/documentUtils';
 import { applyPatches, type DocPatch } from '@/lib/docPatch';
 import { recordTokenUsage, type TokenOp } from '@/lib/tokenUsage';
+import { sweep, cleanTerms, changeDetail, type SweepAsk, type SweepHit, type LineEdit } from '@/lib/editSweep';
 import type { LLMResult } from '@/lib/llm/types';
 import type { DocType } from '@/types';
 
@@ -22,6 +23,9 @@ interface EditDocBody {
   history?: HistoryMsg[]; // 이전 대화 맥락 (최근 N개)
   title?: string; // 회의 제목(맥락)
   meetingId?: string; // 토큰 기록 연관용(옵션)
+  checkTerms?: string[]; // 다른 문서에서 바뀐 옛 표현(연관 문서 전파 시). 남은 줄을 전부 찾아 판정한다.
+  changeDetail?: string; // 원본 문서에서 실제로 바뀐 줄(-/+). 전파 시 새 값 기준.
+  sweepOnly?: boolean; // true면 판단·패치 없이 checkTerms 줄만 검토(연관 문서 전파용, 문서 전체를 보내지 않아 저렴)
 }
 
 const docLabel = (t: DocType): string =>
@@ -35,7 +39,7 @@ function renderHistory(history: HistoryMsg[]): string {
 }
 
 // JSON 블록 안전 추출 (모델이 코드펜스/잡텍스트로 감싸도)
-function parseModelJson(raw: string): { mode?: string; reply?: string; content?: string; patches?: DocPatch[]; rewrite?: boolean; needSearch?: boolean; searchQuery?: string } | null {
+function parseModelJson(raw: string): { mode?: string; reply?: string; content?: string; patches?: DocPatch[]; checkTerms?: unknown; lines?: LineEdit[]; rewrite?: boolean; needSearch?: boolean; searchQuery?: string } | null {
   let s = raw.trim();
   if (s.startsWith('```')) s = s.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```$/, '').trim();
   // 첫 { 부터 마지막 } 까지
@@ -60,7 +64,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: '잘못된 요청 형식입니다.' }, { status: 400 });
   }
 
-  const { docType, currentContent, instruction, history = [], title, meetingId } = body;
+  const { docType, currentContent, instruction, history = [], title, meetingId, sweepOnly } = body;
   if (!docType || typeof currentContent !== 'string' || !instruction?.trim()) {
     return NextResponse.json({ error: 'docType, currentContent, instruction이 필요합니다.' }, { status: 400 });
   }
@@ -90,6 +94,7 @@ export async function POST(request: NextRequest) {
     '  - 끝에 추가: {"append":"문서 맨 끝에 붙일 내용(예: 새 섹션)"}',
     '★find/after는 반드시 "현재 문서에 글자 그대로 존재하는" 짧고 고유한 문자열이어야 합니다(공백·기호 포함 정확히). 길게 잡지 말고 식별 가능한 최소 길이로.',
     '바꿀 부분이 여러 곳이면 패치를 여러 개 넣으세요. 표/문단 추가는 after+insert 또는 append를 쓰세요.',
+    '★수치·일정·이름·범위를 바꾸면 "checkTerms":["이번 변경으로 더 이상 맞지 않게 되는 옛 값"]도 넣으세요(예: 8주→10주면 ["8주","8주차"], 일정이 밀리는 주차도 포함). "베타 테스트"처럼 일반 주제어는 넣지 말고 바뀌는 옛 수치·이름만 넣으세요. 시스템이 문서 전체에서 이 표현이 남은 곳을 모두 찾아 다시 확인합니다. 문체 수정처럼 해당 없으면 생략.',
   ];
 
   // 공통 규칙
@@ -115,8 +120,18 @@ export async function POST(request: NextRequest) {
     `사용자: ${instruction}`,
   ].filter(Boolean).join('\n');
 
+  // 옛 표현이 남은 줄만 보내 줄 단위로 판정받는다(문서 전체를 다시 보내지 않음).
+  const ask: SweepAsk = async (prompt, system) => {
+    const r = await llmComplete({ prompt, system, maxTokens: 8192, temperature: 0.2, timeoutMs: 90_000, maxRetries: 1 });
+    logTokens('edit-patch', r);
+    return parseModelJson(r.text ?? '');
+  };
+  const remainingNote = (remaining: SweepHit[]) =>
+    remaining.length ? ` (옛 표현이 남은 ${remaining.length}곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)` : '';
+  const remainingOut = (remaining: SweepHit[]) => remaining.slice(0, 30).map(({ n, text }) => ({ n, text: text.slice(0, 200) }));
+
   // patches 적용 → 응답 JSON 생성. 실패가 과하면 null 반환(폴백 유도).
-  const buildEditResponse = (
+  const buildEditResponse = async (
     parsed: NonNullable<ReturnType<typeof parseModelJson>>,
     provider: string,
     model: string | undefined,
@@ -130,9 +145,39 @@ export async function POST(request: NextRequest) {
     if (res.content.trim() === currentContent.trim()) return null; // 변화 없음
     let reply = parsed.reply || '수정했습니다.';
     if (res.failed > 0) reply += ` (일부 ${res.failed}곳은 원문에서 찾지 못해 건너뛰었어요)`;
+    // 모델이 놓친 관련 위치를 코드로 찾아 확인. 실패해도 패치 결과는 살린다.
+    const checkTerms = cleanTerms([...cleanTerms(body.checkTerms), ...cleanTerms(parsed.checkTerms)]);
+    let content = res.content;
+    let remaining: SweepHit[] = [];
+    let swept = 0;
+    if (checkTerms.length) {
+      try {
+        const sw = await sweep(content, checkTerms, `${instruction} → ${parsed.reply ?? ''}`, ask, changeDetail(currentContent, res.content));
+        ({ content, remaining } = sw);
+        swept = sw.applied;
+        if (swept) reply += ` 같은 변경이 필요한 ${swept}곳을 문서 전체에서 더 찾아 고쳤어요.`;
+        reply += remainingNote(remaining);
+      } catch (e) {
+        console.error('[edit-doc] 누락 점검 실패 → 패치 결과만 반환:', e instanceof Error ? e.message : e);
+      }
+    }
     reply += extraNote;
-    return NextResponse.json({ mode: 'edit', reply, content: res.content, provider, model, searched, partial: res.failed > 0 });
+    return NextResponse.json({ mode: 'edit', reply, content, provider, model, searched, partial: res.failed > 0, checkTerms, swept, remaining: remainingOut(remaining) });
   };
+
+  // ── 연관 문서 전파: 옛 표현이 남은 줄만 판정(문서 전체 재생성 대신) ──
+  if (sweepOnly) {
+    const terms = cleanTerms(body.checkTerms);
+    if (!terms.length) return NextResponse.json({ error: 'sweepOnly에는 checkTerms가 필요합니다.' }, { status: 400 });
+    try {
+      const sw = await sweep(currentContent, terms, instruction, ask, typeof body.changeDetail === 'string' ? body.changeDetail.slice(0, 3000) : '');
+      if (!sw.applied) return NextResponse.json({ mode: 'chat', reply: `${label}: 바꿀 곳이 없었어요.${remainingNote(sw.remaining)}`, remaining: remainingOut(sw.remaining) });
+      return NextResponse.json({ mode: 'edit', reply: `${label}: ${sw.applied}곳을 고쳤어요.${remainingNote(sw.remaining)}`, content: sw.content, swept: sw.applied, remaining: remainingOut(sw.remaining) });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '오류';
+      return NextResponse.json({ mode: 'chat', reply: `${label}: 점검 중 오류가 났어요. (${msg})` });
+    }
+  }
 
   try {
     // ── 1차: 판단 + (수정이면) 패치 생성. 검색X, thinking off → 빠름 ──
@@ -141,7 +186,7 @@ export async function POST(request: NextRequest) {
       '',
       '사용자 의도를 보고 아래 JSON 중 하나로만 응답하세요(설명·코드펜스 없이 JSON만):',
       '- 대화/논의: {"mode":"chat","reply":"답변(3~5문장 이내로 간결히)"}',
-      '- 부분 수정(바꿀 곳이 문서의 일부): {"mode":"edit","reply":"요약","patches":[...]}',
+      '- 부분 수정(바꿀 곳이 문서의 일부): {"mode":"edit","reply":"요약","patches":[...],"checkTerms":[...]}',
       '- 전체 재검토/전면 개선(문서 대부분을 손봐야 함): {"mode":"edit","rewrite":true,"reply":"어떻게 개선할지 1~2문장"}',
       '- 수정(외부 사실 필요): {"mode":"edit","needSearch":true,"searchQuery":"검색 질의(한국어)","reply":"무엇을 조사할지 한 줄"}',
       '',
@@ -202,7 +247,7 @@ export async function POST(request: NextRequest) {
     // 검색 불필요 → 1차 결과로 끝 (대화·단순수정 = 빠름)
     if (!p1.needSearch) {
       if (p1.mode === 'edit') {
-        const resp = buildEditResponse(p1, r1.provider, r1.model);
+        const resp = await buildEditResponse(p1, r1.provider, r1.model);
         if (resp) return resp;
         // 패치 실패 → 한 번 더 명확히 패치 재요청(작은 호출)
       } else {
@@ -251,7 +296,7 @@ export async function POST(request: NextRequest) {
       const p3 = parseModelJson(r3.text ?? '');
       if (p3) {
         const note = p1.needSearch && !researchFacts ? ' (실시간 검색은 일시적으로 건너뛰었어요)' : '';
-        const resp = buildEditResponse(p3, r3.provider, r3.model, note, !!researchFacts);
+        const resp = await buildEditResponse(p3, r3.provider, r3.model, note, !!researchFacts);
         if (resp) return resp;
         if (p3.reply) return NextResponse.json({ mode: 'chat', reply: p3.reply, provider: r3.provider });
       }

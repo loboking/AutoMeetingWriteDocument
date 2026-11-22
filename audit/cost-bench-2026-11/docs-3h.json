@@ -1,0 +1,335 @@
+{
+  "totalSec": 530.657,
+  "transcriptChars": 54000,
+  "timing": {
+    "summarize": 69.629,
+    "user-story": 52.733,
+    "prd": 119.684,
+    "feature-list": 42.592,
+    "flowchart": 47.387,
+    "screen-list": 39.945,
+    "database": 72.075,
+    "storyboard": 27.756,
+    "ia": 35.572,
+    "api-spec": 67.532,
+    "test-plan": 38.958,
+    "wireframe": 50.301,
+    "deployment": 27.665,
+    "wbs": 37.349,
+    "test-case": 48.548
+  },
+  "status": {
+    "user-story": "ok",
+    "prd": "ok",
+    "feature-list": "ok",
+    "flowchart": "ok",
+    "screen-list": "ok",
+    "database": "ok",
+    "storyboard": "ok",
+    "ia": "ok",
+    "api-spec": "ok",
+    "test-plan": "ok",
+    "wireframe": "ok",
+    "deployment": "ok",
+    "wbs": "ok",
+    "test-case": "ok"
+  },
+  "usageLog": [
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6033,
+      "outputTokens": 2026,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 315
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5927,
+      "outputTokens": 2402,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 246
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6024,
+      "outputTokens": 2377,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 128
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5992,
+      "outputTokens": 1947,
+      "cachedInputTokens": 5888,
+      "reasoningTokens": 297
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6019,
+      "outputTokens": 2598,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 9
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 2751,
+      "outputTokens": 2196,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 19
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 42930,
+      "outputTokens": 893,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 24
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 906,
+      "outputTokens": 146,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 24
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 41333,
+      "outputTokens": 377,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 73
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 42896,
+      "outputTokens": 2411,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 184
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 43687,
+      "outputTokens": 1895,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 111
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 46537,
+      "outputTokens": 1640,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 117
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 45549,
+      "outputTokens": 3066,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 67
+    },
+    {
+      "docType": "user-story",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 45575,
+      "outputTokens": 12607,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 84
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 48479,
+      "outputTokens": 3421,
+      "cachedInputTokens": 41600,
+      "reasoningTokens": 67
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 47877,
+      "outputTokens": 1675,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 185
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 45228,
+      "outputTokens": 2467,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 52
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 45142,
+      "outputTokens": 1537,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 99
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 47742,
+      "outputTokens": 3931,
+      "cachedInputTokens": 43648,
+      "reasoningTokens": 60
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 49162,
+      "outputTokens": 1277,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 235
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 44852,
+      "outputTokens": 1477,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 139
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 43831,
+      "outputTokens": 1577,
+      "cachedInputTokens": 39552,
+      "reasoningTokens": 182
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 44997,
+      "outputTokens": 2188,
+      "cachedInputTokens": 41600,
+      "reasoningTokens": 40
+    },
+    {
+      "docType": "feature-list",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 44701,
+      "outputTokens": 10593,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 135
+    },
+    {
+      "docType": "flowchart",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 45963,
+      "outputTokens": 10665,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 109
+    },
+    {
+      "docType": "screen-list",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 55842,
+      "outputTokens": 9389,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 126
+    },
+    {
+      "docType": "database",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 56633,
+      "outputTokens": 18236,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 168
+    },
+    {
+      "docType": "storyboard",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 55566,
+      "outputTokens": 6016,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 72
+    },
+    {
+      "docType": "ia",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 54707,
+      "outputTokens": 8546,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 92
+    },
+    {
+      "docType": "api-spec",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 72187,
+      "outputTokens": 17521,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 151
+    },
+    {
+      "docType": "test-plan",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 73481,
+      "outputTokens": 8595,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 96
+    },
+    {
+      "docType": "wireframe",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 64273,
+      "outputTokens": 11516,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 85
+    },
+    {
+      "docType": "deployment",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 100308,
+      "outputTokens": 5887,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 100
+    },
+    {
+      "docType": "wbs",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 85918,
+      "outputTokens": 9310,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 224
+    },
+    {
+      "docType": "test-case",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 82451,
+      "outputTokens": 11840,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 93
+    }
+  ],
+  "chars": {
+    "user-story": 25350,
+    "prd": 51636,
+    "feature-list": 19825,
+    "flowchart": 20663,
+    "screen-list": 18608,
+    "database": 53927,
+    "storyboard": 11102,
+    "ia": 20071,
+    "api-spec": 43669,
+    "test-plan": 16427,
+    "wireframe": 37815,
+    "deployment": 12214,
+    "wbs": 15907,
+    "test-case": 23578
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "status": 200,
+  "finishReason": "STOP",
+  "usage": {
+    "promptTokenCount": 58411,
+    "candidatesTokenCount": 9127,
+    "totalTokenCount": 67538,
+    "cachedContentTokenCount": 55982,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 49
+      },
+      {
+        "modality": "AUDIO",
+        "tokenCount": 58362
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 46
+      },
+      {
+        "modality": "AUDIO",
+        "tokenCount": 55936
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "chars": 16592,
+  "seconds": 99.439
+}

@@ -1,0 +1,375 @@
+{
+  "totalSec": 591.708,
+  "transcriptChars": 108000,
+  "timing": {
+    "summarize": 129.932,
+    "user-story": 69.558,
+    "prd": 123.054,
+    "flowchart": 50.159,
+    "feature-list": 56.159,
+    "screen-list": 38.062,
+    "database": 67.822,
+    "storyboard": 26.917,
+    "ia": 35.756,
+    "api-spec": 59.511,
+    "test-plan": 34.372,
+    "wireframe": 53.539,
+    "deployment": 26.041,
+    "test-case": 45.78,
+    "wbs": 48.71
+  },
+  "status": {
+    "user-story": "ok",
+    "prd": "ok",
+    "flowchart": "ok",
+    "feature-list": "ok",
+    "screen-list": "ok",
+    "database": "ok",
+    "storyboard": "ok",
+    "ia": "ok",
+    "api-spec": "ok",
+    "test-plan": "ok",
+    "wireframe": "ok",
+    "deployment": "ok",
+    "test-case": "ok",
+    "wbs": "ok"
+  },
+  "usageLog": [
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6033,
+      "outputTokens": 1883,
+      "cachedInputTokens": 5888,
+      "reasoningTokens": 120
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5927,
+      "outputTokens": 2581,
+      "cachedInputTokens": 5760,
+      "reasoningTokens": 16
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6024,
+      "outputTokens": 1930,
+      "cachedInputTokens": 5888,
+      "reasoningTokens": 147
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5992,
+      "outputTokens": 2256,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 400
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6019,
+      "outputTokens": 2554,
+      "cachedInputTokens": 5888,
+      "reasoningTokens": 108
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5868,
+      "outputTokens": 2719,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 252
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5971,
+      "outputTokens": 2264,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 51
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6033,
+      "outputTokens": 2703,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 40
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5909,
+      "outputTokens": 2737,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 267
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 6002,
+      "outputTokens": 2257,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 214
+    },
+    {
+      "docType": "summarize",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 5164,
+      "outputTokens": 1710,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 32
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84289,
+      "outputTokens": 956,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 65
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 906,
+      "outputTokens": 141,
+      "cachedInputTokens": 0,
+      "reasoningTokens": 16
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 80168,
+      "outputTokens": 697,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 85
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 81736,
+      "outputTokens": 2077,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 66
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 82306,
+      "outputTokens": 2292,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 189
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 85480,
+      "outputTokens": 1726,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 100
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84487,
+      "outputTokens": 2261,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 50
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 86629,
+      "outputTokens": 3359,
+      "cachedInputTokens": 80512,
+      "reasoningTokens": 56
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 85873,
+      "outputTokens": 1928,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 71
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84012,
+      "outputTokens": 2362,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 95
+    },
+    {
+      "docType": "user-story",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84410,
+      "outputTokens": 16482,
+      "cachedInputTokens": 29312,
+      "reasoningTokens": 244
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 83926,
+      "outputTokens": 1692,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 104
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 86378,
+      "outputTokens": 3813,
+      "cachedInputTokens": 82560,
+      "reasoningTokens": 41
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 87847,
+      "outputTokens": 1817,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 236
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84007,
+      "outputTokens": 1477,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 33
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 83207,
+      "outputTokens": 1625,
+      "cachedInputTokens": 78464,
+      "reasoningTokens": 246
+    },
+    {
+      "docType": "prd",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84476,
+      "outputTokens": 2712,
+      "cachedInputTokens": 80512,
+      "reasoningTokens": 48
+    },
+    {
+      "docType": "flowchart",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 84798,
+      "outputTokens": 11134,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 164
+    },
+    {
+      "docType": "feature-list",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 83536,
+      "outputTokens": 14022,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 139
+    },
+    {
+      "docType": "screen-list",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 98103,
+      "outputTokens": 8924,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 93
+    },
+    {
+      "docType": "database",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 98894,
+      "outputTokens": 17186,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 187
+    },
+    {
+      "docType": "storyboard",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 94815,
+      "outputTokens": 5704,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 85
+    },
+    {
+      "docType": "ia",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 93110,
+      "outputTokens": 8450,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 279
+    },
+    {
+      "docType": "api-spec",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 114330,
+      "outputTokens": 15104,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 92
+    },
+    {
+      "docType": "test-plan",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 113384,
+      "outputTokens": 7820,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 250
+    },
+    {
+      "docType": "wireframe",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 102393,
+      "outputTokens": 12801,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 122
+    },
+    {
+      "docType": "deployment",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 141300,
+      "outputTokens": 5952,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 119
+    },
+    {
+      "docType": "test-case",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 121425,
+      "outputTokens": 11298,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 78
+    },
+    {
+      "docType": "wbs",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "inputTokens": 127069,
+      "outputTokens": 12668,
+      "cachedInputTokens": 60032,
+      "reasoningTokens": 156
+    }
+  ],
+  "chars": {
+    "user-story": 32487,
+    "prd": 53128,
+    "flowchart": 22375,
+    "feature-list": 25944,
+    "screen-list": 17927,
+    "database": 51167,
+    "storyboard": 10725,
+    "ia": 19611,
+    "api-spec": 39218,
+    "test-plan": 14431,
+    "wireframe": 45091,
+    "deployment": 12898,
+    "test-case": 23070,
+    "wbs": 22318
+  }
+}

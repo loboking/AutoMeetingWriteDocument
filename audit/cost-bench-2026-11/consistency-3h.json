@@ -1,0 +1,408 @@
+[
+  {
+    "scenario": "schedule",
+    "rows": [
+      {
+        "doc": "prd",
+        "role": "source",
+        "staleBefore": 40,
+        "staleAfter": 30,
+        "freshAfter": 9,
+        "reply": "출시 일정을 10주 기준으로 재정렬했습니다. 기능 동결, 베타 테스트, 스토어 제출, 출시 후보 주간이 10주 일정에 맞도록 함께 조정했습니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 10,
+        "linesRemoved": 10,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 28247,
+            "outputTokens": 1595,
+            "cachedInputTokens": 28032
+          }
+        ]
+      },
+      {
+        "doc": "api-spec",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 0,
+        "reply": "이 API 명세서에는 8주/10주 출시 일정, 주차, 마일스톤, 베타·제출 시점과 연결되는 항목이 없습니다. 따라서 이번 변경과 직접 관련된 수정은 없습니다.",
+        "status": 200,
+        "mode": "chat",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "calls": [
+          {
+            "op": "chat",
+            "inputTokens": 18335,
+            "outputTokens": 174,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "database",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 0,
+        "freshAfter": 1,
+        "reply": "문서 내 8주 기준 언급을 10주 기준으로 맞췄습니다. 관련 없는 내용은 건드리지 않고, 일정 제한 문구만 일관되게 수정합니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 19033,
+            "outputTokens": 195,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "deployment",
+        "role": "cascade",
+        "staleBefore": 5,
+        "staleAfter": 4,
+        "freshAfter": 4,
+        "reply": "출시 일정을 10주 기준으로 맞추고, 6주 기능 동결·베타·스토어 제출·출시 후보 주간의 주차 표현을 함께 정리하겠습니다. 관련된 일정 언급만 일관되게 수정하고 나머지는 유지합니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 8,
+        "linesRemoved": 6,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 6754,
+            "outputTokens": 641,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "feature-list",
+        "role": "cascade",
+        "staleBefore": 5,
+        "staleAfter": 4,
+        "freshAfter": 6,
+        "reply": "출시 일정을 10주 기준으로 일관되게 맞추고, 8주 표현과 이에 종속된 주차·스프린트·마일스톤 배치를 함께 조정했습니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 47,
+        "linesRemoved": 3,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 11424,
+            "outputTokens": 1570,
+            "cachedInputTokens": 11136
+          }
+        ]
+      },
+      {
+        "doc": "test-case",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 0,
+        "freshAfter": 1,
+        "reply": "테스트 기간을 10주 기준으로 맞추고, 이에 직접 연결된 일정 표현만 함께 정리했습니다. 관련 없는 내용은 유지했습니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 12713,
+            "outputTokens": 145,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "test-plan",
+        "role": "cascade",
+        "staleBefore": 4,
+        "staleAfter": 3,
+        "freshAfter": 4,
+        "reply": "PRD 변경에 맞춰 8주 기준으로 작성된 일정 표현과 단계별 날짜를 10주 기준으로 일관되게 조정했습니다. 기능 동결, 종단 간/성능·보안/회귀/최종 승인 시점도 10주 일정에 맞게 재배치했습니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 12,
+        "linesRemoved": 10,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 9465,
+            "outputTokens": 2196,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "user-story",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 0,
+        "reply": "이 문서에는 8주/10주 일정, 마일스톤, 베타 테스트, 스토어 제출, 출시 후보 주간처럼 출시 일정과 직접 연결된 항목이 없습니다. 따라서 이번 변경과 관련해 수정할 부분은 없습니다.",
+        "status": 200,
+        "mode": "chat",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 0,
+        "linesRemoved": 0,
+        "calls": [
+          {
+            "op": "chat",
+            "inputTokens": 13494,
+            "outputTokens": 150,
+            "cachedInputTokens": 13184
+          }
+        ]
+      },
+      {
+        "doc": "wbs",
+        "role": "cascade",
+        "staleBefore": 8,
+        "staleAfter": 4,
+        "freshAfter": 4,
+        "reply": "출시 일정 기준을 10주로 맞추기 위해 프로젝트 개요의 기간 표기, 마스터 일정, 주요 작업 일정, 마일스톤, 간트 차트의 주차 구성을 함께 조정했습니다. 관련 없는 범위/기능 내용은 건드리지 않았습니다. (일부 6곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 20,
+        "linesRemoved": 20,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 10049,
+            "outputTokens": 2200,
+            "cachedInputTokens": 9728
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "barcode",
+    "rows": [
+      {
+        "doc": "feature-list",
+        "role": "source",
+        "staleBefore": 0,
+        "staleAfter": 1,
+        "freshAfter": 1,
+        "reply": "바코드 스캔 기능은 MVP 범위에서 제외하고 2차로 미루는 내용으로 보완하겠습니다. 현재 문서에 해당 기능이 명시되어 있지 않아, 보완 필요 항목에 제외/후순위 기준을 추가하는 방식으로 반영하겠습니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 2,
+        "linesRemoved": 0,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 11294,
+            "outputTokens": 251,
+            "cachedInputTokens": 10880
+          }
+        ]
+      },
+      {
+        "doc": "api-spec",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 1,
+        "reply": "바코드 스캔 기능을 MVP 제외/2차 이관으로 범위 문구에 반영하겠습니다. 문서 내 관련 범위 설명만 최소 수정하고, 나머지는 유지합니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 18337,
+            "outputTokens": 332,
+            "cachedInputTokens": 17024
+          }
+        ]
+      },
+      {
+        "doc": "flowchart",
+        "role": "cascade",
+        "staleBefore": 2,
+        "staleAfter": 2,
+        "freshAfter": 2,
+        "reply": "바코드 스캔 기능이 MVP에서 제외되고 2차로 미뤄진다는 점이 문서 전반에서 일관되도록, 범위 설명과 최종 정리에 해당 표현을 반영했습니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 2,
+        "linesRemoved": 2,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 11527,
+            "outputTokens": 463,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "ia",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 3,
+        "freshAfter": 3,
+        "reply": "바코드 스캔 기능을 MVP 제외 항목에 추가하고, 보류 기준이 문서 전반에서 일관되도록 최종 요약과 검토 항목을 함께 보완했습니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 5,
+        "linesRemoved": 2,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 9417,
+            "outputTokens": 519,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "prd",
+        "role": "cascade",
+        "staleBefore": 8,
+        "staleAfter": 8,
+        "freshAfter": 1,
+        "reply": "바코드 스캔 기능을 MVP 제외 후 2차로 미루는 방향으로만 일관되게 반영했습니다. 관련된 항목인 제외 기능 표의 사유를 조정해 후순위 계획이 드러나도록 했습니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 28361,
+            "outputTokens": 400,
+            "cachedInputTokens": 28032
+          }
+        ]
+      },
+      {
+        "doc": "screen-list",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 3,
+        "freshAfter": 2,
+        "reply": "바코드 스캔 기능을 MVP 제외 및 2차 보류로 명시하도록, 문서의 보류/제외 항목과 최종 요약만 일관되게 보완하겠습니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 4,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 10231,
+            "outputTokens": 400,
+            "cachedInputTokens": 0
+          }
+        ]
+      },
+      {
+        "doc": "test-plan",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 1,
+        "reply": "바코드 스캔 기능을 MVP 제외/2차 이관으로 일관되게 반영하도록 관련 문구만 수정하겠습니다. 현재 문서의 제외 범위와 제외 사유에 바코드 관련 표현이 있어, 해당 부분을 정확히 보완합니다. (일부 1곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 9467,
+            "outputTokens": 268,
+            "cachedInputTokens": 8832
+          }
+        ]
+      },
+      {
+        "doc": "wbs",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 1,
+        "freshAfter": 1,
+        "reply": "바코드 스캔 기능을 MVP 제외 및 2차 이관으로 일관되게 반영했습니다. 관련 범위와 우선순위 항목만 수정하고, 문서의 다른 내용은 건드리지 않았습니다. (일부 2곳은 원문에서 찾지 못해 건너뛰었어요)",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": true,
+        "linesAdded": 1,
+        "linesRemoved": 1,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 10051,
+            "outputTokens": 411,
+            "cachedInputTokens": 8832
+          }
+        ]
+      },
+      {
+        "doc": "wireframe",
+        "role": "cascade",
+        "staleBefore": 1,
+        "staleAfter": 3,
+        "freshAfter": 3,
+        "reply": "바코드 스캔 기능을 MVP 제외 항목으로 명시하고, 추가 검토 필요 항목에도 후순위 처리로 일관되게 반영했습니다. 관련 없는 내용은 수정하지 않았습니다.",
+        "status": 200,
+        "mode": "edit",
+        "rewritten": false,
+        "partial": false,
+        "linesAdded": 3,
+        "linesRemoved": 2,
+        "calls": [
+          {
+            "op": "edit-patch",
+            "inputTokens": 12402,
+            "outputTokens": 378,
+            "cachedInputTokens": 0
+          }
+        ]
+      }
+    ]
+  }
+]
