@@ -8,12 +8,13 @@ export interface Plan {
   priceKRW: number; // 월 구독료(원). 0 = 무료.
   monthlyMeetings: number; // 월 회의 처리 건수 한도(= 미터링 주축).
   seats: number; // 동시 협업 좌석(보조축, 현재 UI 미구현).
+  monthlyEditCredits: number; // AI 수정 월 크레딧(부분 수정 0.5, 대화 0.2, 전체 다시 쓰기 1, 연관 문서 전파 0.1).
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: 'free', name: 'Free', priceKRW: 0, monthlyMeetings: 1, seats: 1 },
-  pro: { id: 'pro', name: 'Pro', priceKRW: 9900, monthlyMeetings: 6, seats: 1 },
-  team: { id: 'team', name: 'Team', priceKRW: 49900, monthlyMeetings: 30, seats: 5 },
+  free: { id: 'free', name: 'Free', priceKRW: 0, monthlyMeetings: 1, seats: 1, monthlyEditCredits: 5 },
+  pro: { id: 'pro', name: 'Pro', priceKRW: 9900, monthlyMeetings: 6, seats: 1, monthlyEditCredits: 30 },
+  team: { id: 'team', name: 'Team', priceKRW: 49900, monthlyMeetings: 30, seats: 5, monthlyEditCredits: 150 },
 };
 
 // 결제 가능한(유료) 플랜만. UI 구독 버튼/금액 검증에 사용.

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/apiAuth';
+import { ENFORCE_LIMIT, getCurrentPeriod, editCost, editCreditsUsed, getEditCreditLimit, recordEditCredit } from '@/lib/usageMetering';
 import { llmComplete } from '@/lib/llm';
 import { DOCUMENTS } from '@/lib/documentUtils';
 import { applyPatches, type DocPatch } from '@/lib/docPatch';
@@ -53,10 +54,28 @@ function parseModelJson(raw: string): { mode?: string; reply?: string; content?:
   }
 }
 
+// AI 수정 크레딧: 한도 확인 → 처리 → 실제로 AI 결과를 돌려준 경우만 차감.
 export async function POST(request: NextRequest) {
   const auth = await requireUser(request);
   if (auth.response) return auth.response;
+  const userId = auth.user.id;
+  const period = getCurrentPeriod();
+  if (ENFORCE_LIMIT) {
+    const [used, limit] = await Promise.all([editCreditsUsed(userId, period), getEditCreditLimit(userId)]);
+    if (used >= limit) {
+      return NextResponse.json({ error: `이번 달 AI 수정 크레딧(${limit})을 모두 썼어요. 요금제를 올리면 더 쓸 수 있어요.`, limitReached: true }, { status: 402 });
+    }
+  }
+  const sweepOnly = !!(await request.clone().json().catch(() => null))?.sweepOnly;
+  const res = await handle(request, userId);
+  if (res.ok) {
+    const cost = editCost(await res.clone().json().catch(() => null), sweepOnly);
+    if (cost > 0) await recordEditCredit(userId, period, sweepOnly ? 'sweep' : 'edit', cost);
+  }
+  return res;
+}
 
+async function handle(request: NextRequest, userId: string) {
   let body: EditDocBody;
   try {
     body = await request.json();
@@ -74,7 +93,7 @@ export async function POST(request: NextRequest) {
   // 토큰 실측 기록(과금 설계용, best-effort). 각 llmComplete 결과를 op별로 남긴다.
   const logTokens = (op: TokenOp, r: LLMResult) => {
     void recordTokenUsage({
-      userId: auth.user.id,
+      userId,
       op,
       provider: r.provider,
       model: r.model,

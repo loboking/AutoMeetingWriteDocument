@@ -8,7 +8,7 @@
 //   마이그레이션 대상: usage_events 기존 row의 meeting_id 값 → project_id로 이미 ALTER RENAME 완료됨.
 //   클라에서 projectId를 보내지 않는 레거시 호출 보정 필요.
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { getPlanLimit, GRANTED_LIMIT } from '@/lib/plans';
+import { getPlanLimit, GRANTED_LIMIT, PLANS } from '@/lib/plans';
 import { getUserPlan, isGranted } from '@/lib/subscriptionStore';
 
 // 차단 스위치: 결제 붙는 순간 'true'로. 기본 꺼둠(지금은 숫자만 쌓음).
@@ -77,4 +77,37 @@ export async function recordUsage(
   if (error) {
     console.error('[usageMetering] recordUsage error:', error.message);
   }
+}
+
+// ── AI 수정 크레딧 (edit_credit_events) ──
+// 응답 내용으로 차감량을 정한다. 오류 안내(provider 없음)·바꿀 곳 없음은 0.
+export function editCost(r: { mode?: string; content?: unknown; rewritten?: boolean; provider?: string } | null, sweepOnly: boolean): number {
+  if (!r) return 0;
+  const edited = r.mode === 'edit' && typeof r.content === 'string';
+  if (sweepOnly) return edited ? 0.1 : 0;
+  if (edited) return r.rewritten ? 1 : 0.5;
+  return r.mode === 'chat' && r.provider ? 0.2 : 0;
+}
+
+export async function getEditCreditLimit(userId: string): Promise<number> {
+  if (await isGranted(userId)) return GRANTED_LIMIT;
+  const plan = await getUserPlan(userId);
+  return PLANS[plan].monthlyEditCredits;
+}
+
+// ponytail: 매 요청 합계 조회. 월 수백 건 규모라 충분, 커지면 period별 합계 컬럼으로.
+export async function editCreditsUsed(userId: string, period: string): Promise<number> {
+  if (!supabaseAdmin) return 0;
+  const { data, error } = await supabaseAdmin.from('edit_credit_events').select('cost').eq('user_id', userId).eq('period', period);
+  if (error) {
+    console.error('[usageMetering] editCreditsUsed error:', error.message);
+    return 0;
+  }
+  return (data ?? []).reduce((s, r) => s + Number(r.cost), 0);
+}
+
+export async function recordEditCredit(userId: string, period: string, op: 'edit' | 'sweep', cost: number): Promise<void> {
+  if (!supabaseAdmin) return;
+  const { error } = await supabaseAdmin.from('edit_credit_events').insert({ user_id: userId, period, op, cost });
+  if (error) console.error('[usageMetering] recordEditCredit error:', error.message);
 }
