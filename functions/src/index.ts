@@ -24,7 +24,8 @@ if (typeof globalThis.WebSocket === 'undefined') {
 
 import { onRequest } from 'firebase-functions/v2/https';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { loadGeminiEnv, transcribeWithGemini } from './gemini';
+import { loadGeminiEnv, transcribeWithGemini, type TranscriptionResult } from './gemini';
+import { mapLimit, prepareAudio } from './prepare';
 import type { Request, Response } from 'express';
 
 // Supabase Storage / R2 도메인만 허용 — 임의 URL fetch(SSRF) 차단.
@@ -91,6 +92,36 @@ function setCorsHeaders(req: Request, res: Response): void {
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
   res.setHeader('Vary', 'Origin');
+}
+
+// 무음을 잘라내고 30분 조각으로 나눠 동시에 4개씩 전사한 뒤 이어 붙인다. ffmpeg가 없으면 기존처럼 한 번에.
+// ponytail: 조각마다 화자 번호가 따로 매겨진다("화자 1"이 조각마다 다른 사람일 수 있음). 필요하면 조각 간 화자 맞추기 추가.
+async function transcribeLong(
+  audio: ArrayBuffer,
+  env: ReturnType<typeof loadGeminiEnv>,
+  opts: { language?: string; contentType?: string }
+): Promise<TranscriptionResult> {
+  const prepared = await prepareAudio(audio).catch((e) => {
+    console.error('[sttProxy] 전처리 실패 → 원본 그대로 전사', { message: e instanceof Error ? e.message : String(e) });
+    return null;
+  });
+  if (!prepared) return transcribeWithGemini(audio, env, opts);
+  const language = opts.language || 'ko';
+  console.log('[sttProxy] 전처리 완료', { chunks: prepared.chunks.length, speechSeconds: Math.round(prepared.seconds) });
+  if (prepared.chunks.length === 0) {
+    return { segments: [], text: '', duration: 0, language, provider: 'gemini-audio', hasSpeakerDiarization: false };
+  }
+  const parts = await mapLimit(prepared.chunks, 4, (c) =>
+    transcribeWithGemini(c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength) as ArrayBuffer, env, { language, contentType: 'audio/mp3' })
+  );
+  return {
+    segments: parts.flatMap((p) => p.segments),
+    text: parts.map((p) => p.text).filter(Boolean).join('\n'),
+    duration: prepared.seconds,
+    language,
+    provider: 'gemini-audio',
+    hasSpeakerDiarization: parts.some((p) => p.hasSpeakerDiarization),
+  };
 }
 
 export const sttProxy = onRequest(
@@ -220,7 +251,7 @@ export const sttProxy = onRequest(
       // Gemini STT. 폴링 3s×15=45s 캡 내부적으로 적용됨.
       const env = loadGeminiEnv();
       console.log('[sttProxy] transcribeWithGemini 시작', { model: env.GEMINI_STT_MODEL || env.GEMINI_MODEL || '(default)' });
-      const result = await transcribeWithGemini(audio, env, { language, contentType });
+      const result = await transcribeLong(audio, env, { language, contentType });
       console.log('[sttProxy] transcribeWithGemini 완료', { textLength: result.text.length, segmentCount: result.segments.length });
 
       res.status(200).json({

@@ -1,0 +1,21 @@
+// 함수 전처리(무음 자르기 + 조각 전사) 확인: FFMPEG_PATH=$(which ffmpeg) GEMINI_API_KEY=... node 이파일 <tsc로 빌드한 functions lib 폴더> <음성> <참조.txt> <stt-bench.mjs 절대경로>
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const require = createRequire(import.meta.url);
+const [lib, file, refPath, bench] = process.argv.slice(2);
+const { prepareAudio, mapLimit } = require(lib + '/prepare.js');
+const { transcribeWithGemini, loadGeminiEnv } = require(lib + '/gemini.js');
+const { norm, cer } = await import(pathToFileURL(bench).href);
+const buf = fs.readFileSync(file);
+let t = Date.now();
+const p = await prepareAudio(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), 300);
+console.log('prepare', Date.now() - t, 'ms', 'chunks', p.chunks.length, 'speech s', Math.round(p.seconds));
+const env = loadGeminiEnv();
+t = Date.now();
+const parts = await mapLimit(p.chunks, 4, (c) => transcribeWithGemini(c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength), env, { language: 'ko', contentType: 'audio/mp3' }));
+console.log('stt', Date.now() - t, 'ms');
+const text = parts.map((x) => x.text).join('\n');
+const ref = fs.readFileSync(refPath, 'utf8');
+console.log('CER vs ref x2', (cer(norm(ref + '\n' + ref), norm(text)) * 100).toFixed(2) + '%', 'len', norm(text).length, '/', norm(ref).length * 2);
+parts.forEach((x, i) => console.log(i, x.text.length, JSON.stringify(x.text.slice(0, 50)), '…', JSON.stringify(x.text.slice(-40))));
