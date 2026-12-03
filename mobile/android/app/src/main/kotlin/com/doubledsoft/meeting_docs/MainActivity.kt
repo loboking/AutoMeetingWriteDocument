@@ -25,7 +25,11 @@ class MainActivity : FlutterActivity() {
                     "error" to RecordingService.lastError,
                 ))
                 "dir" -> result.success(RecordingService.recordingsDir(this).absolutePath)
-                "recover" -> result.success(RecordingService.recover(this))
+                // 큰 조각 세션을 합치는 동안 화면이 멈추지 않게 따로 처리
+                "recover" -> Thread {
+                    val files = RecordingService.recover(this)
+                    runOnUiThread { result.success(files) }
+                }.start()
                 else -> result.notImplemented()
             }
         }

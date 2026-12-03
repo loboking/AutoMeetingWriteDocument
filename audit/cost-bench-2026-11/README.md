@@ -121,3 +121,23 @@
 - 점수는 상대 비교라 mini 점수가 앞선 flash-lite 비교 때(3.6/4.1/4.1)보다 낮게 나왔다.
 - 한계: 가상 회의 1건, 판정 모델 1개(gpt-5.5, 두 후보와 같은 OpenAI 계열이라 둘 사이 편향은 적다).
 - 결과: [judge-mini-vs-luna.json](judge-mini-vs-luna.json), [docs-3h-gpt-6-luna.json](docs-3h-gpt-6-luna.json), [consistency-sweep-gpt-6-luna.json](consistency-sweep-gpt-6-luna.json)
+
+## 전사 모델 비교: 앱 녹음 형식 (2026-12-03 추가)
+
+앱이 녹음하는 형식(AAC 16kHz 모노 32kbps) 그대로 전사 모델 6개에 보냈다. 음성은 `accuracy-ref.txt`를 macOS 한국어 음성(Yuna)으로 읽고 화자 4명을 음 높이로 구분한 8분 11초. 잡음판은 핑크 잡음과 울림을 섞었다. 글자 오류율은 화자 라벨·문장부호·공백을 빼고 계산했다(`stt-bench.mjs`). 단가는 각사 공식 가격 페이지(2026-12-03)의 값이다.
+
+| 모델 | 1시간 비용 | 오류율(깨끗) | 오류율(잡음) | 무음 1.5분을 넣었을 때 |
+|---|---|---|---|---|
+| gemini-3.5-flash-lite | 약 92원 | 1.33% | 2.63% | **없는 대화를 지어냄**("화자 1: 내가 이거 어떻게 해야 돼?" 등 4줄) |
+| gpt-4o-mini-transcribe | 252원 | 6.02% | 5.95% | 빈 결과(정상) |
+| gpt-transcribe | 378원 | **0.72%** | **1.83%** | 의미 없는 글자 몇 개("ko＿欧美") |
+| whisper-1 (현재 기본) | 504원 | 1.60% | 2.63% | "이 영상은 유료광고를 포함하고 있습니다" 반복 |
+| gpt-4o-transcribe | 504원 | 5.60% | 6.14% | - |
+| gpt-4o-transcribe-diarize | 504원 | 1.68% | 4.61% | - |
+
+- gpt-4o-transcribe와 gpt-4o-mini-transcribe의 오류율 대부분은 일부 구간을 통째로 빠뜨린 것이다(정답 2,624자 중 약 2,490자만 나옴).
+- 화자 구분: 화자 4명 중 diarize와 flash-lite 모두 2명으로 나눴다. 같은 합성 음성의 음 높이만 바꿨기 때문이라 실제 회의 품질 판단에는 쓰지 않는다.
+- **앱 녹음 파일(.aac)을 OpenAI 모델 5개 모두 거절했다.** 운영 서버는 .aac를 m4a라는 이름으로 보내는데(`src/lib/stt/factory.ts`), whisper-1은 "Invalid file format", 나머지는 "corrupted or unsupported"로 응답했다. Gemini는 .aac를 받는다. → 앱이 녹음을 끝낼 때 .m4a로 감싸도록 고쳤다(안드로이드 MediaMuxer, iOS AVAssetExportSession, 재인코딩 없음). 에뮬레이터에서 만든 .m4a를 whisper-1이 받는 것을 확인했다.
+- 무음 시험은 에뮬레이터 마이크(무음, 평균 -85dB)로 녹음한 93초 파일이다. 긴 회의의 휴식 시간 등 무음 구간에서 모델이 내용을 지어낼 수 있으므로, 어떤 모델을 쓰든 무음 구간을 잘라내고 보내야 한다(비용도 줄어든다).
+- 한계: 합성 음성 1건이다. 실제 사람 목소리·겹치는 발화·회의실 울림에서는 차이가 더 날 수 있다.
+- 결과: [stt-compare-m4a.json](stt-compare-m4a.json), [stt-compare-app-aac.json](stt-compare-app-aac.json)

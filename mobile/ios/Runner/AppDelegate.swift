@@ -21,7 +21,7 @@ import UIKit
 
 // 안드로이드 RecordingService와 같은 명령(start/pause/resume/stop/status/dir/recover).
 // 백그라운드 오디오 모드(Info.plist UIBackgroundModes=audio)라 화면이 꺼져도 계속 녹음된다.
-// .aac(ADTS)로 저장해 앱이 죽어도 그때까지 녹음은 읽힌다.
+// .aac(ADTS)로 저장해 앱이 죽어도 그때까지 녹음은 읽힌다. 끝나면 .m4a로 감싼다(전사 서버가 .aac를 받지 않음).
 final class MeetingRecorder: NSObject {
   static let shared = MeetingRecorder()
   private var recorder: AVAudioRecorder?
@@ -54,7 +54,7 @@ final class MeetingRecorder: NSObject {
     case "status":
       result(["state": state, "elapsedMs": elapsedMs, "lastFile": lastFile as Any, "error": lastError as Any])
     case "dir": result(dir.path)
-    case "recover": result([String]())
+    case "recover": recover(result)
     case "moveToBack": result(nil)
     default: result(FlutterMethodNotImplemented)
     }
@@ -114,10 +114,51 @@ final class MeetingRecorder: NSObject {
     guard let r = recorder else { return }
     if state == "recording" { accumulated = Double(elapsedMs) / 1000 }
     r.stop()
-    lastFile = r.url.path
     recorder = nil
-    state = "idle"
+    state = "saving"
     NotificationCenter.default.removeObserver(self, name: AVAudioSession.interruptionNotification, object: nil)
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    toM4a(r.url) { url in
+      self.lastFile = url.path
+      self.state = "idle"
+    }
+  }
+
+  // 앱이 녹음 중 죽어 남은 .aac를 .m4a로. 바꾼 파일 경로 목록.
+  private func recover(_ result: @escaping FlutterResult) {
+    guard state == "idle" else { return result([String]()) }
+    var left = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil))?
+      .filter { $0.pathExtension == "aac" } ?? []
+    var done = [String]()
+    func next() {
+      guard let u = left.popLast() else { return result(done) }
+      toM4a(u) { out in
+        if out.pathExtension == "m4a" { done.append(out.path) }
+        next()
+      }
+    }
+    next()
+  }
+
+  // 재인코딩 없이 컨테이너만 바꾼다. 실패하면 원본 .aac를 그대로 돌려준다.
+  private func toM4a(_ src: URL, _ done: @escaping (URL) -> Void) {
+    let dst = src.deletingPathExtension().appendingPathExtension("m4a")
+    try? FileManager.default.removeItem(at: dst)
+    guard let ex = AVAssetExportSession(asset: AVURLAsset(url: src), presetName: AVAssetExportPresetPassthrough) else {
+      return done(src)
+    }
+    ex.outputURL = dst
+    ex.outputFileType = .m4a
+    ex.exportAsynchronously {
+      DispatchQueue.main.async {
+        if ex.status == .completed {
+          try? FileManager.default.removeItem(at: src)
+          done(dst)
+        } else {
+          try? FileManager.default.removeItem(at: dst)
+          done(src)
+        }
+      }
+    }
   }
 }

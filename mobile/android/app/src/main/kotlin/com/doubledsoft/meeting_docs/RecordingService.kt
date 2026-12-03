@@ -8,12 +8,16 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import java.io.File
+import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -24,7 +28,7 @@ import java.util.Locale
 // - 서비스가 강제 종료 후 재시작되면 새 조각으로 이어 녹음한다(시스템이 막으면 조각은 남고, 앱 실행 시 recover로 합친다).
 class RecordingService : Service() {
     companion object {
-        @Volatile var state = "idle" // idle | recording | paused
+        @Volatile var state = "idle" // idle | recording | paused | saving
         @Volatile var lastFile: String? = null
         @Volatile var lastError: String? = null
         private var accumulatedMs = 0L
@@ -46,11 +50,43 @@ class RecordingService : Service() {
         private fun finalize(ctx: Context, dir: File): String? {
             val parts = dir.listFiles { f -> f.name.endsWith(".aac") && f.length() > 0 }?.sortedBy { it.name } ?: emptyList()
             if (parts.isEmpty()) { dir.deleteRecursively(); return null }
-            val out = File(recordingsDir(ctx), "회의_${dir.name.removePrefix("session_")}.aac")
-            out.outputStream().use { o -> parts.forEach { p -> p.inputStream().use { it.copyTo(o) } } }
+            val base = "회의_${dir.name.removePrefix("session_")}"
+            val aac = File(recordingsDir(ctx), "$base.aac")
+            aac.outputStream().use { o -> parts.forEach { p -> p.inputStream().use { it.copyTo(o) } } }
             dir.deleteRecursively()
-            return out.absolutePath
+            // 전사 서버(OpenAI)는 .aac(ADTS)를 받지 않는다 → .m4a로 감싼다(재인코딩 없음). 실패하면 .aac를 그대로 남긴다.
+            val m4a = File(recordingsDir(ctx), "$base.m4a")
+            if (!toM4a(aac, m4a)) { m4a.delete(); return aac.absolutePath }
+            aac.delete()
+            return m4a.absolutePath
         }
+
+        fun toM4a(src: File, dst: File): Boolean = runCatching {
+            val ex = MediaExtractor()
+            val mux = MediaMuxer(dst.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            try {
+                ex.setDataSource(src.absolutePath)
+                ex.selectTrack(0)
+                val track = mux.addTrack(ex.getTrackFormat(0))
+                mux.start()
+                val buf = ByteBuffer.allocate(1 shl 16)
+                val info = MediaCodec.BufferInfo()
+                var samples = 0
+                while (true) {
+                    val size = ex.readSampleData(buf, 0)
+                    if (size < 0) break
+                    info.set(0, size, ex.sampleTime, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                    mux.writeSampleData(track, buf, info)
+                    samples++
+                    ex.advance()
+                }
+                mux.stop()
+                samples > 0 && dst.length() > 0
+            } finally {
+                runCatching { mux.release() }
+                ex.release()
+            }
+        }.getOrDefault(false)
     }
 
     private var recorder: MediaRecorder? = null
@@ -80,12 +116,14 @@ class RecordingService : Service() {
                 resumedAt = SystemClock.elapsedRealtime()
                 state = "recording"
             }
-            "stop" -> { stopAll(); return START_NOT_STICKY }
+            "stop" -> { if (state != "saving") stopAll(); return START_NOT_STICKY }
             "restart" -> {
                 // 시스템이 서비스를 재시작한 경우: 진행 중이던 세션에 새 조각으로 이어서 녹음
                 val path = prefs(this).getString("session", null)
                 if (path == null || !File(path).isDirectory) { stopSelf(); return START_NOT_STICKY }
                 sessionDir = File(path)
+                // 프로세스가 죽어 경과 시간을 잃었으므로 남은 조각 크기로 추정(32kbps, 일시정지 시간은 빠짐)
+                accumulatedMs = (sessionDir!!.listFiles()?.sumOf { it.length() } ?: 0L) * 8 / 32
                 if (goForeground()) startPart()
             }
         }
@@ -173,14 +211,22 @@ class RecordingService : Service() {
         runCatching { recorder?.stop() }
         runCatching { recorder?.release() }
         recorder = null
-        state = "idle"
         prefs(this).edit().remove("session").apply()
-        sessionDir?.let { lastFile = finalize(this, it) }
+        val dir = sessionDir
         sessionDir = null
-        wakeLock?.takeIf { it.isHeld }?.release()
-        wakeLock = null
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
-        stopSelf()
+        // 6시간 녹음(약 90MB)도 합치고 감싸는 동안 화면이 멈추지 않게 따로 처리. 끝나면 idle + lastFile.
+        state = "saving"
+        Thread {
+            val file = dir?.let { finalize(this, it) }
+            android.os.Handler(mainLooper).post {
+                lastFile = file
+                state = "idle"
+                wakeLock?.takeIf { it.isHeld }?.release()
+                wakeLock = null
+                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
+                stopSelf()
+            }
+        }.start()
     }
 
     override fun onDestroy() {

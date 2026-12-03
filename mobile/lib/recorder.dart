@@ -8,7 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 const native = MethodChannel('meeting_docs/native');
 
 // 녹음은 전부 네이티브가 한다. 안드로이드: 포그라운드 서비스(RecordingService.kt), iOS: AVAudioRecorder(AppDelegate.swift).
-// 화면이 꺼지거나 앱 화면이 죽어도 녹음이 계속되고, .aac(ADTS)라 끊겨도 그때까지는 남는다.
+// 화면이 꺼지거나 앱 화면이 죽어도 녹음이 계속되고, .aac(ADTS)라 끊겨도 그때까지는 남는다. 끝나면 .m4a로 감싼다.
 class Recorder {
   static Future<Directory> dir() async =>
       Directory(await native.invokeMethod('dir'));
@@ -48,7 +48,7 @@ class Recorder {
     final files = (await dir())
         .listSync()
         .whereType<File>()
-        .where((f) => f.path.endsWith('.aac'))
+        .where((f) => f.path.endsWith('.m4a') || f.path.endsWith('.aac'))
         .toList();
     files.sort((a, b) => b.path.compareTo(a.path));
     return files;
@@ -138,10 +138,11 @@ class _RecorderPageState extends State<RecorderPage> {
     ))
       return;
     await Recorder.stop();
-    // 서비스가 조각을 합쳐 파일을 만들 때까지 잠깐 기다린다
+    // 서비스가 조각을 합쳐 .m4a로 만들 때까지 기다린다(6시간 녹음도 보통 수 초, 최대 2분)
     String? file;
-    for (var i = 0; i < 30 && file == null; i++) {
-      await Future.delayed(const Duration(milliseconds: 100));
+    for (var i = 0; i < 600 && file == null; i++) {
+      await Future.delayed(const Duration(milliseconds: 200));
+      if (i % 5 == 0) _refresh();
       final s = await Recorder.status();
       if (s.state == 'idle') file = s.lastFile;
     }
@@ -175,6 +176,7 @@ class _RecorderPageState extends State<RecorderPage> {
               switch (_state) {
                 'recording' => '녹음 중 · 화면을 꺼도 계속 녹음됩니다',
                 'paused' => '일시정지됨',
+                'saving' => '녹음 파일을 저장하는 중…',
                 _ => '버튼을 누르면 녹음을 시작합니다',
               },
               style: TextStyle(
@@ -200,6 +202,8 @@ class _RecorderPageState extends State<RecorderPage> {
                 ),
               ),
             )
+          else if (_state == 'saving')
+            const Center(child: CircularProgressIndicator())
           else
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

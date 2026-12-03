@@ -22,6 +22,7 @@ interface WhisperVerboseSegment {
 interface WhisperVerboseResponse {
   text: string;
   duration?: number;
+  usage?: { type?: string; seconds?: number }; // gpt-transcribe: json 응답의 길이(초)
   language?: string;
   segments?: WhisperVerboseSegment[];
 }
@@ -60,9 +61,12 @@ export class WhisperApiProvider implements STTProvider {
     const formData = new FormData();
     const blob = new Blob([new Uint8Array(audio)], { type: mime });
     formData.append('file', blob, `audio.${ext}`);
-    formData.append('model', 'whisper-1');
+    // 기본 gpt-transcribe: 실측(2026-12-03, audit/cost-bench-2026-11) 오류율 최저·whisper-1보다 25% 저렴.
+    // gpt-transcribe는 verbose_json(구간 시간)을 지원하지 않아 json으로 받는다.
+    const model = process.env.OPENAI_STT_MODEL || 'gpt-transcribe';
+    formData.append('model', model);
     formData.append('language', language);
-    formData.append('response_format', 'verbose_json');
+    formData.append('response_format', model === 'whisper-1' ? 'verbose_json' : 'json');
 
     const response = await fetch(OPENAI_TRANSCRIPTIONS_ENDPOINT, {
       method: 'POST',
@@ -82,7 +86,10 @@ export class WhisperApiProvider implements STTProvider {
 
     const data = (await response.json()) as WhisperVerboseResponse;
 
-    const segments: TranscriptSegment[] = (data.segments ?? []).map((s) => ({
+    const duration = data.duration ?? data.usage?.seconds ?? 0;
+    // json 응답엔 구간이 없어 전체를 한 구간으로 둔다
+    const raw = data.segments ?? (data.text?.trim() ? [{ start: 0, end: duration, text: data.text }] : []);
+    const segments: TranscriptSegment[] = raw.map((s) => ({
       speaker: 'Unknown', // MVP: 화자분리 OFF
       text: (s.text ?? '').trim(),
       start: s.start,
@@ -92,7 +99,7 @@ export class WhisperApiProvider implements STTProvider {
     return {
       segments,
       text: data.text,
-      duration: data.duration ?? 0,
+      duration,
       language: data.language || language,
       provider: 'whisper-api',
       hasSpeakerDiarization: false,

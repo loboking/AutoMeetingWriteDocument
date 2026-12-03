@@ -127,7 +127,21 @@ describe('WhisperApiProvider', () => {
     expect(provider.isAvailable()).toBe(false);
   });
 
-  it('verbose_json 응답을 TranscriptionResult로 매핑한다', async () => {
+  it('기본 모델은 gpt-transcribe + json, 전체를 한 구간으로 매핑한다', async () => {
+    const fetchMock = mockFetchOk({ text: '안녕하세요 회의를 시작하겠습니다', usage: { type: 'duration', seconds: 94 } });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await new WhisperApiProvider().transcribe(Buffer.from('audio'), { language: 'ko' });
+
+    const form = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body as FormData;
+    expect(form.get('model')).toBe('gpt-transcribe');
+    expect(form.get('response_format')).toBe('json');
+    expect(result.duration).toBe(94);
+    expect(result.segments).toEqual([{ speaker: 'Unknown', text: '안녕하세요 회의를 시작하겠습니다', start: 0, end: 94 }]);
+  });
+
+  it('OPENAI_STT_MODEL=whisper-1이면 verbose_json 응답을 TranscriptionResult로 매핑한다', async () => {
+    process.env.OPENAI_STT_MODEL = 'whisper-1';
     const body = makeVerboseJsonResponse();
     vi.stubGlobal('fetch', mockFetchOk(body));
 
@@ -150,7 +164,7 @@ describe('WhisperApiProvider', () => {
       text: '회의를 시작하겠습니다',
       start: 5.2,
       end: 12.5,
-    });
+    });    delete process.env.OPENAI_STT_MODEL;
   });
 
   it('OpenAI 엔드포인트(api.openai.com)로 호출한다 (z.ai BASE 미사용)', async () => {
