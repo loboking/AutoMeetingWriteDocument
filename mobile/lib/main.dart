@@ -90,6 +90,10 @@ class _WebShellState extends State<WebShell> {
       }
     });
     _tick = Timer.periodic(const Duration(seconds: 1), (_) async {
+      // 위젯 "녹음 시작" / 저장 완료 알림으로 열린 경우
+      final a = await native.invokeMapMethod<String, String?>('takeAction');
+      if (a?['action'] == 'record') _openRecorder(autoStart: true);
+      if (a?['action'] == 'upload' && a?['file'] != null) _handOff(a!['file']!);
       final s = await Recorder.status();
       if (mounted && (s.state != _recState || s.state != 'idle')) {
         setState(() {
@@ -179,12 +183,21 @@ class _WebShellState extends State<WebShell> {
   }
 
   // 녹음 화면을 열고, 녹음을 끝내면 그 파일을 웹 "파일 업로드"로 넘긴다.
-  Future<void> _openRecorder() async {
+  bool _recorderOpen = false;
+  Future<void> _openRecorder({bool autoStart = false}) async {
+    if (_recorderOpen) return;
+    _recorderOpen = true;
     final path = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const RecorderPage()),
+      MaterialPageRoute(builder: (_) => RecorderPage(autoStart: autoStart)),
     );
-    if (path == null) return;
+    _recorderOpen = false;
+    if (path != null) await _handOff(path);
+  }
+
+  Future<void> _handOff(String path) async {
+    // 알림에서 끝낸 경우 녹음 화면이 위에 떠 있을 수 있다 → 웹 화면으로 돌아온 뒤 업로드
+    Navigator.of(context).popUntil((r) => r.isFirst);
     _pendingUpload = path;
     await _web.runJavaScript(
       'window.__mdOpenUpload && window.__mdOpenUpload()',
@@ -220,7 +233,7 @@ class _WebShellState extends State<WebShell> {
             ? FloatingActionButton.extended(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
-                onPressed: _openRecorder,
+                onPressed: () => _openRecorder(),
                 icon: Icon(
                   _recState == 'paused'
                       ? Icons.pause
@@ -232,7 +245,7 @@ class _WebShellState extends State<WebShell> {
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
                 tooltip: '회의 녹음',
-                onPressed: _openRecorder,
+                onPressed: () => _openRecorder(),
                 child: const Icon(Icons.mic),
               ),
       ),
@@ -273,7 +286,7 @@ const bridgeJs = r'''
   };
   window.__mdOpenUpload = () => {
     const pick = () => {
-      const input = document.querySelector('input[type=file]');
+      const input = document.querySelector('input[type=file][accept*=".m4a"]');
       if (input) { input.click(); return true; }
       return false;
     };

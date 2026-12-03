@@ -39,6 +39,17 @@ class RecordingService : Service() {
         fun recordingsDir(ctx: Context) = File(ctx.filesDir, "recordings").apply { mkdirs() }
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("recording", Context.MODE_PRIVATE)
 
+        // 사용자 옵션(앱 설정 화면에서 켜고 끔)
+        fun settings(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        fun notifControls(ctx: Context) = settings(ctx).getBoolean("notif_controls", true) // 알림에 일시정지·정지 버튼
+        fun doneNotify(ctx: Context) = settings(ctx).getBoolean("done_notify", true) // 알림·위젯에서 끝냈을 때 저장 완료 알림
+
+        // 위젯·알림 버튼이 보내는 서비스 명령
+        fun command(ctx: Context, action: String): PendingIntent = PendingIntent.getService(
+            ctx, action.hashCode(), Intent(ctx, RecordingService::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
         // 서비스가 끝나지 못하고 남긴 조각 세션을 하나의 파일로 합친다. 합친 파일 경로 목록.
         fun recover(ctx: Context): List<String> {
             if (state != "idle") return emptyList()
@@ -110,13 +121,16 @@ class RecordingService : Service() {
                 runCatching { recorder?.pause() }
                 accumulatedMs = elapsedMs()
                 state = "paused"
+                refresh()
             }
             "resume" -> if (state == "paused") {
                 runCatching { recorder?.resume() }
                 resumedAt = SystemClock.elapsedRealtime()
                 state = "recording"
+                refresh()
             }
-            "stop" -> { if (state != "saving") stopAll(); return START_NOT_STICKY }
+            // fromApp: 앱 화면에서 끝내면 앱이 바로 업로드로 넘기므로 완료 알림을 띄우지 않는다
+            "stop" -> { if (state != "saving") stopAll(intent?.getBooleanExtra("fromApp", false) == true); return START_NOT_STICKY }
             "restart" -> {
                 // 시스템이 서비스를 재시작한 경우: 진행 중이던 세션에 새 조각으로 이어서 녹음
                 val path = prefs(this).getString("session", null)
@@ -130,34 +144,67 @@ class RecordingService : Service() {
         return START_STICKY
     }
 
-    private fun goForeground(): Boolean = try {
+    private fun channels() {
+        if (Build.VERSION.SDK_INT < 26) return
         val nm = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 26) {
-            // 보통 중요도: 상태 표시줄 아이콘과 알림이 보이게. 소리·진동은 없음.
-            nm.createNotificationChannel(
-                NotificationChannel("recording_active", "녹음 중", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    setSound(null, null)
-                    enableVibration(false)
-                    setShowBadge(false)
-                },
-            )
-        }
+        // 보통 중요도: 상태 표시줄 아이콘과 알림이 보이게. 소리·진동은 없음.
+        nm.createNotificationChannel(
+            NotificationChannel("recording_active", "녹음 중", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            },
+        )
+        nm.createNotificationChannel(NotificationChannel("recording_done", "녹음 저장 완료", NotificationManager.IMPORTANCE_DEFAULT))
+    }
+
+    // 녹음 중 알림: 녹음 중이면 경과 시간이 흐르고, 일시정지면 멈춘 시간 표시. 옵션이 켜져 있으면 일시정지/계속·정지 버튼.
+    private fun buildNotification(): Notification {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
+        val paused = state == "paused"
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "recording_active") else Notification.Builder(this)
-        val n: Notification = b.setContentTitle("회의 녹음 중")
-            .setContentText("화면이 꺼져도 녹음이 계속됩니다. 눌러서 앱으로 돌아가기")
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+        b.setContentTitle(if (paused) "회의 녹음 일시정지됨" else "회의 녹음 중")
+            .setContentText(if (paused) "${clockText(elapsedMs())}에서 멈춤 · 계속을 누르면 이어서 녹음" else "화면이 꺼져도 녹음이 계속됩니다. 눌러서 앱으로 돌아가기")
+            .setSmallIcon(if (paused) android.R.drawable.ic_media_pause else android.R.drawable.ic_btn_speak_now)
             .setContentIntent(open)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .setShowWhen(!paused)
             .setWhen(System.currentTimeMillis() - elapsedMs())
-            .setUsesChronometer(true) // 알림에 녹음 경과 시간 표시
-            .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
-            .build()
+            .setUsesChronometer(!paused)
+        if (notifControls(this)) {
+            @Suppress("DEPRECATION")
+            b.addAction(
+                if (paused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause,
+                if (paused) "계속" else "일시정지",
+                command(this, if (paused) "resume" else "pause"),
+            )
+            @Suppress("DEPRECATION")
+            b.addAction(android.R.drawable.ic_menu_save, "정지·저장", command(this, "stop"))
+        }
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        return b.build()
+    }
+
+    private fun clockText(ms: Long): String {
+        val s = ms / 1000
+        return "%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)
+    }
+
+    // 상태가 바뀌면 알림과 위젯을 다시 그린다
+    private fun refresh() {
+        if (state == "recording" || state == "paused") getSystemService(NotificationManager::class.java).notify(1, buildNotification())
+        RecordingWidget.update(this)
+    }
+
+    private fun goForeground(): Boolean = try {
+        channels()
+        val n = buildNotification()
         if (Build.VERSION.SDK_INT >= 30) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(1, n)
         if (wakeLock == null) {
             wakeLock = getSystemService(PowerManager::class.java)
@@ -192,6 +239,7 @@ class RecordingService : Service() {
             recorder = r
             resumedAt = SystemClock.elapsedRealtime()
             state = "recording"
+            refresh()
         } catch (e: Exception) {
             lastError = e.toString()
             stopAll()
@@ -206,7 +254,7 @@ class RecordingService : Service() {
         startPart()
     }
 
-    private fun stopAll() {
+    private fun stopAll(fromApp: Boolean = true) {
         if (state == "recording") accumulatedMs = elapsedMs()
         runCatching { recorder?.stop() }
         runCatching { recorder?.release() }
@@ -216,17 +264,39 @@ class RecordingService : Service() {
         sessionDir = null
         // 6시간 녹음(약 90MB)도 합치고 감싸는 동안 화면이 멈추지 않게 따로 처리. 끝나면 idle + lastFile.
         state = "saving"
+        RecordingWidget.update(this)
         Thread {
             val file = dir?.let { finalize(this, it) }
             android.os.Handler(mainLooper).post {
                 lastFile = file
                 state = "idle"
+                RecordingWidget.update(this)
+                if (!fromApp && file != null && doneNotify(this)) notifyDone(file)
                 wakeLock?.takeIf { it.isHeld }?.release()
                 wakeLock = null
                 if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
                 stopSelf()
             }
         }.start()
+    }
+
+    // 알림·위젯에서 끝냈을 때: 저장 완료 알림. 누르면 앱이 열리고 웹 파일 업로드로 넘긴다.
+    private fun notifyDone(file: String) {
+        val open = PendingIntent.getActivity(
+            this, 2,
+            Intent(this, MainActivity::class.java).setAction("upload").putExtra("file", file)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        @Suppress("DEPRECATION")
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "recording_done") else Notification.Builder(this)
+        val n = b.setContentTitle("녹음을 저장했습니다 (${clockText(accumulatedMs)})")
+            .setContentText("눌러서 회의록으로 올리기")
+            .setSmallIcon(android.R.drawable.ic_menu_save)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        getSystemService(NotificationManager::class.java).notify(2, n)
     }
 
     override fun onDestroy() {
@@ -237,6 +307,7 @@ class RecordingService : Service() {
             recorder = null
             state = "idle"
         }
+        RecordingWidget.update(this)
         wakeLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }
