@@ -1,4 +1,4 @@
-// 사용량 미터링: "월 프로젝트 처리 건수" 카운팅/조회/한도. 서버 전용(supabaseAdmin 사용).
+// 사용량 미터링: 한도는 "월 녹음 시간"(stt_usage), 프로젝트 건수(usage_events)는 기록만. 서버 전용(supabaseAdmin 사용).
 // 결제 전 단계라 ENFORCE_LIMIT=false(기록만)가 기본. 결제 붙으면 true로 켠다.
 //
 // TODO(migration): 도이 Project 타입 확정 후 Meeting→Project(single) 1:1 마이그레이션 구현.
@@ -37,22 +37,27 @@ export async function isProjectCounted(userId: string, projectId: string): Promi
   return !!data;
 }
 
-// 이번 period의 신규 차감 건수.
-export async function countThisPeriod(userId: string, period: string): Promise<number> {
+// 이번 period의 녹음 사용량(분). stt_usage는 전사가 끝날 때 서버가 말소리 길이(초)를 남긴다.
+export async function sttMinutesThisPeriod(userId: string, period: string): Promise<number> {
   if (!supabaseAdmin) return 0;
-  const { count, error } = await supabaseAdmin
-    .from('usage_events')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', userId)
-    .eq('period', period);
+  const { data, error } = await supabaseAdmin.from('stt_usage').select('seconds').eq('user_id', userId).eq('period', period);
   if (error) {
-    console.error('[usageMetering] countThisPeriod error:', error.message);
+    console.error('[usageMetering] sttMinutesThisPeriod error:', error.message);
     return 0;
   }
-  return count ?? 0;
+  return (data ?? []).reduce((s, r) => s + Number(r.seconds), 0) / 60;
 }
 
-// 월 한도. 유저의 구독 플랜(subscriptions)을 읽어 plans.ts의 한도 반환. 구독 없으면 free.
+// 전사 1건의 말소리 길이 기록. best-effort — 실패해도 전사 응답은 막지 않음.
+export async function recordSttSeconds(userId: string, seconds: number, source: string): Promise<void> {
+  if (!supabaseAdmin || !(seconds > 0)) return;
+  const { error } = await supabaseAdmin
+    .from('stt_usage')
+    .insert({ user_id: userId, period: getCurrentPeriod(), seconds: Math.min(seconds, 86400), source });
+  if (error) console.error('[usageMetering] recordSttSeconds error:', error.message);
+}
+
+// 월 녹음 한도(분). 유저의 구독 플랜(subscriptions)을 읽어 plans.ts의 한도 반환. 구독 없으면 free.
 // 관리자 "제공(grant)" 계정은 사실상 무제한(GRANTED_LIMIT).
 export async function getMonthlyLimit(userId: string): Promise<number> {
   if (await isGranted(userId)) return GRANTED_LIMIT;

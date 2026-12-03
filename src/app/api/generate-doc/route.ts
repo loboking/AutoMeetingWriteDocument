@@ -30,7 +30,7 @@ import {
   ENFORCE_LIMIT,
   getCurrentPeriod,
   isProjectCounted,
-  countThisPeriod,
+  sttMinutesThisPeriod,
   getMonthlyLimit,
   recordUsage,
 } from '@/lib/usageMetering';
@@ -782,13 +782,16 @@ export async function POST(request: NextRequest) {
     if (ENFORCE_LIMIT && projectId) {
       const counted = await isProjectCounted(auth.user.id, projectId);
       if (!counted) {
+        // 한도 = 월 녹음 시간. 텍스트로 넣은 회의는 녹음 시간이 없어 차감되지 않는다.
+        // ponytail: 한도를 넘어도 전사 자체는 막지 않는다(전사 원가 1시간 약 92원). 막아야 하면 sttProxy에서 검사.
         const [used, limit] = await Promise.all([
-          countThisPeriod(auth.user.id, period),
+          sttMinutesThisPeriod(auth.user.id, period),
           getMonthlyLimit(auth.user.id),
         ]);
         if (used >= limit) {
+          const hours = (m: number) => Math.round((m / 60) * 10) / 10;
           return NextResponse.json(
-            { error: 'LIMIT_EXCEEDED', reason: 'limit', message: `이번 달 무료 한도(${limit}건)를 모두 사용했습니다.`, used, limit },
+            { error: 'LIMIT_EXCEEDED', reason: 'limit', message: `이번 달 녹음 한도(${hours(limit)}시간)를 모두 사용했습니다.`, used, limit },
             { status: 402 }
           );
         }

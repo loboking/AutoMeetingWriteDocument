@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const sub = await getSubscription(auth.user.id);
   // 구독 없으면 free로 응답(테이블에 row 없는 신규 유저).
   if (!sub) {
-    return NextResponse.json({ plan: 'free', status: 'active', limit: PLANS.free.monthlyMeetings });
+    return NextResponse.json({ plan: 'free', status: 'active', limit: PLANS.free.monthlyMinutes });
   }
   // 게이트(getUserPlan)와 같은 판정(유예·만료 반영)으로 표시 — UI와 실제 한도가 어긋나지 않게.
   const plan = effectivePlan(sub);
@@ -22,6 +22,6 @@ export async function GET(request: NextRequest) {
     status: sub.status,
     currentPeriodEnd: sub.current_period_end,
     cancelAtPeriodEnd: sub.cancel_at_period_end,
-    limit: PLANS[plan].monthlyMeetings,
+    limit: PLANS[plan].monthlyMinutes, // 분
   });
 }

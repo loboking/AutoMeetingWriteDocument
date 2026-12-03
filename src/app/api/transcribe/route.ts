@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/apiAuth';
 import { getServerProvider } from '@/lib/stt/factory';
 import { canChunk, needsChunking, transcribeChunked } from '@/lib/stt/chunkTranscribe';
 import { NO_STT_PROVIDER } from '@/lib/stt/types';
+import { recordSttSeconds } from '@/lib/usageMetering';
 
 export const runtime = 'nodejs';
 // maxDuration 900: 59분 회의록 Gemini generateContent(301s+) 처리. Vercel Pro 플랜 필수(900s 상한).
@@ -121,6 +122,9 @@ export async function POST(request: NextRequest) {
       needsChunking(buffer.byteLength) && canChunk(contentType)
         ? await transcribeChunked(buffer, { language, contentType }, provider)
         : await provider.transcribe(buffer, { language, contentType });
+
+    // 요금제 한도(월 녹음 시간) 기록. ponytail: Gemini 경로는 길이를 안 주어(0) 기록되지 않는다 — 운영 기본 경로는 sttProxy가 기록.
+    await recordSttSeconds(auth.user.id, result.duration, result.provider);
 
     // TranscribeResponseSchema 형태로 반환
     return NextResponse.json({

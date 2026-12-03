@@ -145,7 +145,7 @@ export default function PricingPlans() {
               <CardContent className="space-y-3">
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" /> 월 프로젝트 {plan.monthlyMeetings}건
+                    <Check className="h-4 w-4 text-primary" /> 월 녹음 {plan.monthlyMinutes / 60}시간
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary" /> 문서 14종 전부

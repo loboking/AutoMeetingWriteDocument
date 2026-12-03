@@ -124,6 +124,20 @@ async function transcribeLong(
   };
 }
 
+// 요금제 한도(월 녹음 시간) 기록: 말소리 길이(초)를 사용자 토큰으로 stt_usage에 남긴다(supabase/stt_usage.sql, RLS 본인·0 초과만).
+// best-effort — 실패해도 전사 결과는 돌려준다.
+async function recordUsage(req: Request, seconds: number): Promise<void> {
+  if (!(seconds > 0)) return;
+  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const period = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, '0')}`;
+  const client = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: req.headers.authorization || '' } },
+  });
+  const { error } = await client.from('stt_usage').insert({ period, seconds: Math.min(seconds, 86400), source: 'sttProxy' });
+  if (error) console.error('[sttProxy] 사용량 기록 실패', { message: error.message });
+}
+
 export const sttProxy = onRequest(
   {
     region: 'us-central1', // ★ geo-block 회피 핵심 — US egress 강제. 빠지면 안 됨.
@@ -252,6 +266,7 @@ export const sttProxy = onRequest(
       const env = loadGeminiEnv();
       console.log('[sttProxy] transcribeWithGemini 시작', { model: env.GEMINI_STT_MODEL || env.GEMINI_MODEL || '(default)' });
       const result = await transcribeLong(audio, env, { language, contentType });
+      await recordUsage(req, result.duration);
       console.log('[sttProxy] transcribeWithGemini 완료', { textLength: result.text.length, segmentCount: result.segments.length });
 
       res.status(200).json({
