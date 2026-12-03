@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 import { useMeetingStore } from '@/store/meetingStore';
+import DevHandoffMenu from '@/components/DevHandoffMenu';
 import { supabase } from '@/lib/supabase';
 import { authedFetch } from '@/lib/authFetch';
 import { DocumentDiagrams } from '@/components/DocumentDiagrams';
@@ -1383,6 +1384,7 @@ export function PrdViewer({ onBusyChange }: { onBusyChange?: (busy: boolean) => 
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <DevHandoffMenu disabled={generatedCount === 0} />
             </div>
           </div>
         </div>
