@@ -28,6 +28,7 @@ const SOURCE_LABEL: Record<DocVersionSource, string> = {
   'manual-edit': '직접 수정',
   'ai-edit': '도우미 수정',
   restored: '복원',
+  'dev-sync': '개발 반영',
 };
 
 export default function DocAssistant() {

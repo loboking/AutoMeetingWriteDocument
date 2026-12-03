@@ -1,0 +1,445 @@
+{
+  "seconds": 146.329,
+  "reports": [
+    {
+      "changeId": "v1vg87",
+      "title": "2026-12-10 기본 알림 시각 변경",
+      "changed": [
+        "feature-list",
+        "user-story",
+        "screen-list",
+        "ia",
+        "api-spec",
+        "flowchart",
+        "wireframe",
+        "wbs",
+        "test-case",
+        "database"
+      ]
+    },
+    {
+      "changeId": "1whzpq1",
+      "title": "2026-12-12 로그인 방식 확정",
+      "changed": [
+        "api-spec",
+        "user-story",
+        "feature-list",
+        "screen-list",
+        "ia",
+        "flowchart",
+        "storyboard",
+        "wireframe",
+        "wbs",
+        "database",
+        "prd",
+        "test-case"
+      ]
+    }
+  ],
+  "log": [
+    "2026-12-10 기본 알림 시각 변경 → 기능목록 수정 중",
+    "2026-12-10 기본 알림 시각 변경 → 시나리오 정의서 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 화면목록 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → IA 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → API명세 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 플로우차트 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 와이어프레임 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → WBS 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 테스트케이스 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → DB설계 수정 중",
+    "2026-12-10 기본 알림 시각 변경 → API명세 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → API명세 수정 중",
+    "2026-12-12 로그인 방식 확정 → 시나리오 정의서 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 기능목록 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 화면목록 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → IA 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 플로우차트 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 스토리보드 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 와이어프레임 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → WBS 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → DB설계 수정 중",
+    "2026-12-12 로그인 방식 확정 → PRD 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 시나리오 정의서 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 기능목록 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 화면목록 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → IA 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 플로우차트 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 스토리보드 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 와이어프레임 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → WBS 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 테스트케이스 관련된 곳 고치는 중"
+  ],
+  "usageLog": [
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 15600,
+      "outputTokens": 272,
+      "cachedInputTokens": 15597
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 643,
+      "outputTokens": 206,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 624,
+      "outputTokens": 198,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 613,
+      "outputTokens": 169,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 738,
+      "outputTokens": 217,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 641,
+      "outputTokens": 72,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 785,
+      "outputTokens": 525,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 619,
+      "outputTokens": 150,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 572,
+      "outputTokens": 92,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 644,
+      "outputTokens": 210,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 21324,
+      "outputTokens": 323,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 829,
+      "outputTokens": 48,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 857,
+      "outputTokens": 61,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 22481,
+      "outputTokens": 1176,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 1389,
+      "outputTokens": 52,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 1417,
+      "outputTokens": 184,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1281,
+      "outputTokens": 400,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1292,
+      "outputTokens": 127,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1146,
+      "outputTokens": 90,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1136,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 1432,
+      "outputTokens": 470,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 1397,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1138,
+      "outputTokens": 127,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1221,
+      "outputTokens": 208,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 1404,
+      "outputTokens": 481,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 1333,
+      "outputTokens": 68,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 1337,
+      "outputTokens": 361,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 1381,
+      "outputTokens": 89,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 1161,
+      "outputTokens": 211,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 1193,
+      "outputTokens": 125,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 1079,
+      "outputTokens": 143,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 21352,
+      "outputTokens": 689,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 1351,
+      "outputTokens": 270,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 1380,
+      "outputTokens": 179,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 1090,
+      "outputTokens": 177,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1229,
+      "outputTokens": 87,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1257,
+      "outputTokens": 73,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1298,
+      "outputTokens": 441,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1363,
+      "outputTokens": 199,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 2018,
+      "outputTokens": 734,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 1831,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1647,
+      "outputTokens": 656,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1171,
+      "outputTokens": 65,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 2180,
+      "outputTokens": 1042,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 1751,
+      "outputTokens": 99,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 1573,
+      "outputTokens": 536,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 1485,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 1166,
+      "outputTokens": 77,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 1198,
+      "outputTokens": 152,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 1257,
+      "outputTokens": 460,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 1265,
+      "outputTokens": 87,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 1094,
+      "outputTokens": 136,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 1099,
+      "outputTokens": 61,
+      "cachedInputTokens": 0
+    }
+  ]
+}

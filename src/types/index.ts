@@ -22,7 +22,8 @@ export type DocVersionSource =
   | 'generated' // AI 최초 생성/재생성
   | 'manual-edit' // 사용자 직접 편집 저장
   | 'ai-edit' // 채팅 도우미 수정 적용
-  | 'restored'; // 과거 버전으로 복원
+  | 'restored' // 과거 버전으로 복원
+  | 'dev-sync'; // AI 개발 결과(CHANGES.md) 반영
 
 export interface DocVersion {
   id: string;
@@ -125,6 +126,7 @@ export interface Meeting {
   autoAdvance?: boolean; // 자동 넘김 설정
   // 문서 버전 히스토리 (문서별 최근 N개만 유지, jsonb data에 함께 영속화)
   docVersions?: DocVersion[];
+  devChangeIds?: string[]; // 이미 반영한 개발 변경 항목(devHandoff.parseChanges의 id) — 같은 CHANGES.md를 다시 올려도 중복 반영 안 함
   // 합성 Project(composite)를 meetings[]에 영속화하기 위한 식별 표식.
   //   true: 합성 Meeting(평탄화된 composite Project) — meetingsSync로 DB 영속.
   //   미설정/false: 단일회의 Meeting(② 기획서 종전 흐름, 무변경).
