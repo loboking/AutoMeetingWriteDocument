@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { useMeetingStore } from '@/store/meetingStore';
 import type { TranscriptPayload } from './transcriptPayload';
+import { MAX_TEXT_CHARS, MIN_TEXT_CHARS, validateTranscript } from '@/lib/inputPolicy';
 
 interface TextInputProps {
   // ② 회의록 모드: onResult 전달 시 Meeting store를 건드리지 않고 결과만 부모로 위로.
@@ -14,7 +15,7 @@ interface TextInputProps {
   onResult?: (payload: TranscriptPayload) => void;
 }
 
-const MIN_CHARS = 10; // 너무 짧으면 요약/문서생성이 의미 없음 — 빈 입력 방지
+const MIN_CHARS = MIN_TEXT_CHARS;
 
 export function TextInput({ onResult }: TextInputProps) {
   const { updateCurrentMeeting, updateMeetingStep } = useMeetingStore();
@@ -25,6 +26,8 @@ export function TextInput({ onResult }: TextInputProps) {
 
   const handleSubmit = () => {
     const trimmed = text.trim();
+    const validationError = validateTranscript(trimmed);
+    if (validationError) { setError(validationError); return; }
     if (trimmed.length < MIN_CHARS) {
       setError(`최소 ${MIN_CHARS}자 이상 입력해주세요. (현재 ${charCount}자)`);
       return;
@@ -65,15 +68,16 @@ export function TextInput({ onResult }: TextInputProps) {
 
         <div className="flex items-center justify-between gap-3">
           <span className={`text-sm ${charCount < MIN_CHARS ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
-            {charCount.toLocaleString()}자
+            {charCount.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()}자
           </span>
-          <Button onClick={handleSubmit} disabled={charCount < MIN_CHARS} className="gap-1.5">
+          <Button onClick={handleSubmit} disabled={charCount < MIN_CHARS || charCount > MAX_TEXT_CHARS} className="gap-1.5">
             다음 단계로
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Button>
         </div>
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <p className="text-xs text-muted-foreground">10~100,000자 · 앞뒤 공백 제외, 한글·영문 1자 기준(일부 이모지 2자). 긴 본문은 나누어 요약합니다. 최대 분량은 접수 기준이며 처리 시간은 분량에 따라 달라집니다.</p>
+        {(error || charCount > MAX_TEXT_CHARS) && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error || validateTranscript(text)}</p>}
       </CardContent>
     </Card>
   );

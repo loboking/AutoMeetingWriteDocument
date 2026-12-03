@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupIntoParts } from './recordingBackup';
+import { groupIntoParts, countMissing } from './recordingBackup';
 
 const b = (s: string) => new Blob([s]);
 
@@ -23,5 +23,12 @@ describe('groupIntoParts', () => {
 
   it('청크가 없으면 빈 배열', () => {
     expect(groupIntoParts([])).toEqual([]);
+  });
+});
+
+describe('countMissing', () => {
+  it('파트마다 seq가 0부터 — 파트별로 빠진 구간을 센다', () => {
+    expect(countMissing([{ part: 0, seq: 0, blob: b('') }, { part: 0, seq: 2, blob: b('') }, { part: 1, seq: 0, blob: b('') }])).toBe(1);
+    expect(countMissing([{ seq: 0, blob: b('') }, { seq: 1, blob: b('') }])).toBe(0);
   });
 });

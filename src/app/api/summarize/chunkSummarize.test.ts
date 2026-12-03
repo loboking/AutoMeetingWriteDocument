@@ -38,9 +38,17 @@ describe('splitTranscript', () => {
     expect(chunks.join('\n').replace(/\s+/g, '')).toBe(text.replace(/\s+/g, ''));
   });
 
-  it('분할해도 1개 청크밖에 안 나오면 원본 통째 반환', () => {
-    const text = 'z'.repeat(60);
-    expect(splitTranscript(text, 50)).toEqual([text]);
+  it('줄바꿈 없는 10만 자도 상한 이하로 분할하고 모든 글자를 보존한다', () => {
+    const text = '회의내용😀'.repeat(15000);
+    const chunks = splitTranscript(text);
+    expect(chunks.join('')).toBe(text);
+    expect(chunks.every(chunk => chunk.length <= 10000)).toBe(true);
+    expect(chunks.every(chunk => !/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/.test(chunk))).toBe(true);
+  });
+
+  it('공백과 줄바꿈도 순서대로 보존한다', () => {
+    const text = '첫 안건\n\n둘째 안건과 긴 내용입니다. '.repeat(100).trim();
+    expect(splitTranscript(text, 50).join('')).toBe(text);
   });
 });
 

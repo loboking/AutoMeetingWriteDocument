@@ -1,40 +1,34 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { POST } from './route';
-
-const { llm } = vi.hoisted(() => ({ llm: vi.fn() }));
-vi.mock('@/lib/llm', () => ({ llmComplete: llm }));
-vi.mock('@/lib/apiAuth', () => ({ requireUser: vi.fn(async () => ({ user: { id: 'user-test' } })) }));
+vi.mock('@/lib/apiAuth', () => ({ requireUser: vi.fn(async () => ({ user: { id: 'test' } })) }));
+vi.mock('@/lib/llm', () => ({ llmComplete: vi.fn() }));
 vi.mock('@/lib/tokenUsage', () => ({ recordTokenUsage: vi.fn() }));
+import { llmComplete } from '@/lib/llm';
+import { POST } from './route';
+const summary = { overview: '검증용 요약', keyPoints: [], decisions: [], actionItems: [] };
+const request = (text: unknown) => new NextRequest('http://localhost/api/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
 
-const KEYS = ['OPENAI_API_KEY', 'ZAI_API_KEY', 'GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'LLM_PROVIDER'];
-function request() {
-  return new NextRequest('http://localhost/api/summarize', {
-    method: 'POST', body: JSON.stringify({ text: '야간 예약은 보류한다.' }),
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
 beforeEach(() => {
   vi.clearAllMocks();
-  for (const key of KEYS) vi.stubEnv(key, '');
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.mocked(llmComplete).mockResolvedValue({ text: JSON.stringify(summary), provider: 'zai', model: 'fixture' });
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
-describe('모델 교체 시 요약 계약', () => {
-  it.each(KEYS)('%s 설정 상태의 실패를 가짜 요약으로 대체하지 않는다', async key => {
-    vi.stubEnv(key, 'test-configuration');
-    llm.mockRejectedValue(new Error('provider failed'));
-    const response = await POST(request());
-    expect(response.status).toBe(500);
-    expect(await response.json()).not.toHaveProperty('summary');
+describe('summary input and failure handling', () => {
+  it('rejects overlong or invalid input before calling a model', async () => {
+    for (const text of ['가'.repeat(100001), 123, null, '   ']) expect((await POST(request(text))).status).toBe(400);
+    expect(llmComplete).not.toHaveBeenCalled();
   });
-
-  it('키가 하나도 없을 때만(데모) mock 요약을 허용한다', async () => {
-    llm.mockRejectedValue(new Error('no key'));
-    const response = await POST(request());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toHaveProperty('summary');
+  it('processes every chunk of an accepted 100,000-character single line', async () => {
+    const text = '가'.repeat(100000);
+    expect((await POST(request(text))).status).toBe(200);
+    expect(llmComplete).toHaveBeenCalledTimes(10);
+    const input = vi.mocked(llmComplete).mock.calls.map(([args]) => args.prompt.match(/```\n([\s\S]*?)\n```/)![1]).join('');
+    expect(input).toBe(text);
+  });
+  it('returns failure if any chunk fails, never a successful partial or mock summary', async () => {
+    vi.mocked(llmComplete).mockRejectedValueOnce(new Error('provider unavailable'));
+    const res = await POST(request('실제 회의의 발언입니다.'));
+    expect(res.status).toBe(500);
+    expect((await res.json()).summary).toBeUndefined();
   });
 });

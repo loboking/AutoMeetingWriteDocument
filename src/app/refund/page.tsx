@@ -1,3 +1,4 @@
+import { LegalPage } from '@/components/layout/LegalPage';
 // 환불정책 (초안). Paddle 심사 필수 페이지. 시행 전 운영자 확인·법률 검토 필요.
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -6,6 +7,7 @@ export const metadata = { title: '환불정책 - MeetingAutoDocs' };
 
 export default function RefundPage() {
   return (
+    <LegalPage active="/refund">
     <PageContainer width="narrow" className="py-10 text-foreground">
       <h1 className="text-2xl font-bold mb-2">환불정책</h1>
       <p className="text-sm text-muted-foreground mb-8">
@@ -47,5 +49,6 @@ export default function RefundPage() {
       </p>
       <Link href="/" className="inline-block mt-4 text-sm text-primary underline">← 돌아가기</Link>
     </PageContainer>
+    </LegalPage>
   );
 }

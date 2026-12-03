@@ -1,3 +1,4 @@
+import { LegalPage } from '@/components/layout/LegalPage';
 // 이용약관 (베타). 실제 서비스 출시 전 법률 검토 필요.
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -6,6 +7,7 @@ export const metadata = { title: '이용약관 - MeetingAutoDocs' };
 
 export default function TermsPage() {
   return (
+    <LegalPage active="/terms">
     <PageContainer width="narrow" className="py-10 text-foreground">
       <h1 className="text-2xl font-bold mb-2">이용약관</h1>
       <p className="text-sm text-muted-foreground mb-8">
@@ -50,5 +52,6 @@ export default function TermsPage() {
       <p className="mt-10 text-xs text-muted-foreground">시행일: 베타 운영 기간 · 본 약관은 정식 출시 전 변경될 수 있습니다.</p>
       <Link href="/" className="inline-block mt-4 text-sm text-primary underline">← 돌아가기</Link>
     </PageContainer>
+    </LegalPage>
   );
 }

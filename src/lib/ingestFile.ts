@@ -6,7 +6,7 @@ import { validateAudio } from '@/lib/stt/audioValidation';
 import { transcribeAudio, type TranscribeDeps, type TranscribeResult } from '@/lib/transcribeAudio';
 import { authedFetch } from '@/lib/authFetch';
 
-const MAX_DOC_SIZE = 50 * 1024 * 1024; // 50MB (텍스트 문서 업로드 상한)
+import { MAX_DOCUMENT_BYTES, type ExtractionReport } from '@/lib/inputPolicy';
 
 export type FileKind = 'audio' | 'document';
 
@@ -14,6 +14,7 @@ export interface IngestResult extends TranscribeResult {
   kind: FileKind;
   /** audio 파일 로컬 재생 URL. audio일 때만 반환, 사용 후 revokeObjectURL 필수. */
   audioObjectUrl?: string;
+  report?: ExtractionReport;
 }
 
 /**
@@ -42,8 +43,9 @@ export async function ingestFile(file: File, deps: TranscribeDeps): Promise<Inge
   }
 
   // document
-  if (file.size > MAX_DOC_SIZE) {
-    throw new Error(`파일 크기는 ${MAX_DOC_SIZE / 1024 / 1024}MB 이하여야 합니다.`);
+  if (!file.size) throw new Error('빈 파일은 처리할 수 없습니다.');
+  if (file.size > MAX_DOCUMENT_BYTES) {
+    throw new Error('문서는 파일당 4MB까지 받습니다. 파일을 나누어 올려 주세요.');
   }
 
   const formData = new FormData();
@@ -53,8 +55,8 @@ export async function ingestFile(file: File, deps: TranscribeDeps): Promise<Inge
     const err = await response.json().catch(() => ({ error: '파일 처리 실패' }));
     throw new Error(err.error || '파일 처리 실패');
   }
-  const { text } = await response.json();
+  const { text, report } = await response.json();
   if (!text || !text.trim()) throw new Error('추출된 텍스트가 비어 있습니다.');
 
-  return { kind: 'document', text };
+  return { kind: 'document', text, report };
 }

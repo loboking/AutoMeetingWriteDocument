@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FileText, Loader2, CheckCircle, Clock, User, AlertCircle, RefreshCw } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,13 +10,16 @@ import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 import { useMeetingStore } from '@/store/meetingStore';
 import { cachedGenerationFetch } from '@/lib/authFetch';
 
-export function SummaryViewer() {
+export function SummaryViewer({ onBusyChange }: { onBusyChange?: (busy: boolean) => void } = {}) {
   const currentMeeting = useMeetingStore(s => s.currentMeeting);
   const { updateCurrentMeeting, updateMeetingStep, startGeneration, regenerateDocs } = useMeetingStore();
   const summary = currentMeeting?.summary;
   const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [regenerateProgress, setRegenerateProgress] = useState('');
+  const busy = isGenerating || isRegenerating;
+  useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false); }, [busy, onBusyChange]);
 
   // 페이지 이탈 방지 훅 사용
   useBeforeUnload(isGenerating, '문서 생성 중입니다. 페이지를 나가시면 생성이 취소됩니다.');
@@ -24,6 +28,7 @@ export function SummaryViewer() {
   const handleRegenerateSummary = async () => {
     if (!currentMeeting?.transcript) return;
 
+    setErrorMessage('');
     setIsRegenerating(true);
     setRegenerateProgress('API 요청 준비 중...');
 
@@ -63,7 +68,7 @@ export function SummaryViewer() {
       setRegenerateProgress('');
     } catch (error) {
       console.error('Summary regenerate error:', error);
-      alert('요약 재생성에 실패했습니다.');
+      setErrorMessage('요약을 다시 만들지 못했어요. 기존 요약은 유지됩니다. 잠시 후 다시 시도해 주세요.');
       setRegenerateProgress('');
     } finally {
       setIsRegenerating(false);
@@ -73,8 +78,8 @@ export function SummaryViewer() {
   const handleGeneratePrd = async () => {
     if (!summary || !currentMeeting) return;
 
+    setErrorMessage('');
     setIsGenerating(true);
-    updateMeetingStep('done');
 
     try {
       // 첫 생성도 섹션별 요청·저장·진행률을 관리하는 공통 잡을 사용한다.
@@ -83,7 +88,7 @@ export function SummaryViewer() {
       else await startGeneration(['prd']);
     } catch (error) {
       console.error('PRD generation error:', error);
-      alert('PRD 생성에 실패했습니다.');
+      setErrorMessage('기획서를 생성하지 못했어요. 잠시 후 다시 시도해 주세요.');
       updateMeetingStep('summarizing');
     } finally {
       setIsGenerating(false);
@@ -111,6 +116,7 @@ export function SummaryViewer() {
 
   return (
     <div className="space-y-6">
+      {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
       {/* 요약 재생성 버튼 */}
       <div className="flex justify-between items-center">
         {isRegenerating && (
@@ -118,7 +124,7 @@ export function SummaryViewer() {
         )}
         <Button
           onClick={handleRegenerateSummary}
-          disabled={isRegenerating}
+          disabled={busy}
           variant="outline"
           size="sm"
           className="ml-auto"
@@ -239,7 +245,7 @@ export function SummaryViewer() {
       <div className="flex justify-end">
         <Button
           onClick={handleGeneratePrd}
-          disabled={isGenerating}
+          disabled={busy}
           size="lg"
           className="w-full sm:w-auto"
         >

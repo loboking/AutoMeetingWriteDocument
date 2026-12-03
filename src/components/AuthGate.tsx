@@ -14,8 +14,12 @@ import {
 } from '@/lib/notesSync';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, LogOut } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Loader2, LogOut, LockKeyhole } from 'lucide-react';
+import Link from 'next/link';
+import { Brand } from '@/components/Brand';
+import { MeetingPreview } from '@/components/MeetingPreview';
+import styles from '@/styles/product.module.css';
+import workspaceStyles from '@/styles/workspace.module.css';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +34,7 @@ import {
 const SYNC_DEBOUNCE_MS = 2500;
 
 // 비로그인도 접근 가능한 공개 경로 (약관/개인정보/소개 랜딩)
-const PUBLIC_PATHS = ['/terms', '/privacy', '/refund', '/about', '/pricing'];
+const PUBLIC_PATHS = ['/terms', '/privacy', '/refund', '/about', '/pricing', '/today-fortune-test', '/moon-archivist-test'];
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -310,11 +314,11 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="fixed top-3 right-3 z-50">
+      <div className={pathname === '/' ? workspaceStyles.accountDock : 'fixed top-4 right-4 z-40'}>
         <Button
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur"
+          className="h-9 gap-1.5 bg-card/95 backdrop-blur"
           onClick={() => setConfirmLogout(true)}
           title={session.user.email || '로그아웃'}
         >
@@ -344,6 +348,7 @@ function AuthForm() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -365,7 +370,7 @@ function AuthForm() {
         // Confirm email이 켜져 있으면 session=null → 즉시 로그인 불가
         if (!data.session) {
           setNotice(
-            '가입 요청됨. 이메일 확인이 필요하거나, 관리자 설정(Confirm email OFF)이 필요합니다. 설정 후 로그인하세요.'
+            '가입 요청을 받았어요. 받은 메일함에서 인증 메일을 확인한 뒤 로그인해 주세요.'
           );
           setMode('signin');
         }
@@ -382,69 +387,57 @@ function AuthForm() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center min-h-screen px-4 bg-slate-50 dark:bg-slate-950">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>{mode === 'signin' ? '로그인' : '회원가입'}</CardTitle>
-          <CardDescription>
-            MeetingAutoDocs — 회의록을 기획 문서로. 내 문서는 내 계정에만 저장됩니다.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={submit} className="space-y-3">
-            <Input
-              type="email"
-              placeholder="이메일"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-            <Input
-              type="password"
-              placeholder="비밀번호 (6자 이상)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              minLength={6}
-              required
-            />
+    <div className={styles.authPage}>
+      <header className={styles.nav}>
+        <Link href="/about" aria-label="MeetingAutoDocs 소개"><Brand /></Link>
+        <nav className={styles.navLinks} aria-label="서비스 안내">
+          <Link href="/about">서비스 소개</Link>
+          <Link href="/pricing">요금제</Link>
+        </nav>
+      </header>
+      <main className={styles.authMain}>
+        <section className={styles.authIntro} aria-labelledby="intro-title">
+          <p className={styles.eyebrow}>LESS PAPERWORK, MORE POSSIBILITY</p>
+          <h1 id="intro-title" className={styles.heroTitle}>대화에 집중하세요.<br /><em>정리는 맡겨두세요.</em></h1>
+          <p className={styles.heroDescription}>놓치고 싶지 않은 생각부터, 다음 프로젝트의 시작까지.<br />회의의 모든 순간을 쓸모 있는 문서로 연결합니다.</p>
+          <MeetingPreview />
+        </section>
+        <section className={styles.authForm} aria-labelledby="auth-title">
+          <p className={styles.formEyebrow}>YOUR WORKSPACE</p>
+          <h2 id="auth-title" className={styles.formTitle}>{mode === 'signin' ? '다시 만나 반가워요' : '첫 기록을 시작해 보세요'}</h2>
+          <p className={styles.formDescription}>{mode === 'signin' ? '로그인하고, 오늘의 대화를 다음 계획으로 이어가세요.' : '나만의 워크스페이스에서 회의와 문서를 한곳에 모아보세요.'}</p>
+          <form onSubmit={submit} aria-busy={loading}>
+            <div className={styles.field}>
+              <label htmlFor="auth-email">이메일</label>
+              <Input id="auth-email" type="email" placeholder="name@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} autoComplete="email" disabled={loading} aria-describedby={error ? 'auth-error' : undefined} required />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="auth-password">비밀번호</label>
+              <div className={styles.passwordField}><Input id="auth-password" type={showPassword ? 'text' : 'password'} placeholder="비밀번호를 입력하세요 (6자 이상)" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} disabled={loading} aria-describedby={error ? 'auth-error' : undefined} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} minLength={6} required /><button type="button" aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button></div>
+            </div>
             {mode === 'signup' && (
-              <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                  className="mt-0.5 flex-shrink-0"
-                />
-                <span>
-                  <a href="/terms" target="_blank" className="text-blue-600 dark:text-blue-400 underline">이용약관</a>
-                  {' '}및{' '}
-                  <a href="/privacy" target="_blank" className="text-blue-600 dark:text-blue-400 underline">개인정보처리방침</a>
-                  에 동의합니다. (회의 녹취록이 외부 AI 서비스로 전송됨에 동의)
-                </span>
+              <label className="mb-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-primary" />
+                <span><a href="/terms" target="_blank" rel="noreferrer" className="text-primary underline">이용약관</a> 및 <a href="/privacy" target="_blank" rel="noreferrer" className="text-primary underline">개인정보처리방침</a>에 동의합니다. (회의 녹취록이 외부 AI 서비스로 전송됨에 동의)</span>
               </label>
             )}
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-            {notice && <p className="text-sm text-amber-600 dark:text-amber-400">{notice}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {mode === 'signin' ? '로그인' : '가입하기'}
+            {error && <p id="auth-error" role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+            {notice && <p role="status" className="mb-3 text-sm text-amber-700">{notice}</p>}
+            <Button type="submit" className={styles.submit} disabled={loading}>
+              <span>{loading ? '잠시만 기다려 주세요' : mode === 'signin' ? '로그인' : '가입하기'}</span>
+              {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="size-4" aria-hidden="true" />}
             </Button>
           </form>
-          <button
-            type="button"
-            className="mt-3 w-full text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-            onClick={() => {
-              setMode(mode === 'signin' ? 'signup' : 'signin');
-              setError('');
-              setNotice('');
-            }}
-          >
-            {mode === 'signin' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인'}
+          <button type="button" disabled={loading} className={styles.switchMode} onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setShowPassword(false); setError(''); setNotice(''); }}>
+            {mode === 'signin' ? '아직 계정이 없으신가요?' : '이미 계정이 있으신가요?'}<strong>{mode === 'signin' ? '회원가입' : '로그인'}</strong>
           </button>
-        </CardContent>
-      </Card>
+          <p className={styles.privacyNote}><LockKeyhole size={12} aria-hidden="true" /> 내 문서는 내 계정에서 안전하게 관리해요.</p>
+        </section>
+      </main>
+      <footer className={styles.footer}>
+        <span>© {new Date().getFullYear()} MeetingAutoDocs</span>
+        <div className={styles.footerLinks}><Link href="/terms">이용약관</Link><Link href="/privacy">개인정보처리방침</Link></div>
+      </footer>
     </div>
   );
 }
@@ -453,6 +446,6 @@ function translateError(msg: string): string {
   if (/Invalid login credentials/i.test(msg)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
   if (/already registered|already exists/i.test(msg)) return '이미 가입된 이메일입니다.';
   if (/Password should be at least/i.test(msg)) return '비밀번호는 6자 이상이어야 합니다.';
-  if (/Email not confirmed/i.test(msg)) return '이메일 확인이 필요합니다. 관리자에게 문의하거나 설정을 확인하세요.';
+  if (/Email not confirmed/i.test(msg)) return '이메일 확인이 필요합니다. 받은 메일함의 인증 링크를 확인해 주세요.';
   return msg;
 }

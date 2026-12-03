@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { validateTranscript } from '@/lib/inputPolicy';
 import { requireUser } from '@/lib/apiAuth';
 import type { MeetingSummary } from '@/types';
 import { llmComplete, type LLMResult } from '@/lib/llm';
@@ -106,41 +107,9 @@ ${context ? `## 추가 맥락\n${context}` : ''}
       baseURL: process.env.ZAI_BASE_URL
     });
 
-    // generate-doc/route.ts와 동일 원칙: 키가 아예 없으면(데모/개발) mock 허용.
-    // 키는 있는데 호출이 실패하면 throw해서 진짜 실패로 처리 — 이전엔 무조건 mock을 반환해서
-    // 실제 회의 내용과 무관한 가짜 요약("대시보드 기능 추가"...)이 진짜처럼 저장되던 버그(2026-08 확인).
-    const hasKey = !!process.env.OPENAI_API_KEY || !!process.env.ZAI_API_KEY
-      || !!process.env.GEMINI_API_KEY || !!process.env.ANTHROPIC_API_KEY;
-    if (hasKey || process.env.LLM_PROVIDER?.trim()) {
-      throw error instanceof Error ? error : new Error('요약 생성 실패');
-    }
-    return getMockSummary();
+    // 설정 오류도 실제 실패로 돌려준다. 가짜 회의 내용을 성공으로 저장하지 않는다.
+    throw error instanceof Error ? error : new Error('요약 생성 실패');
   }
-}
-
-// 모의 응답 (API 실패 시)
-function getMockSummary(): MeetingSummary {
-  return {
-    overview: '회의에서 새로운 대시보드 기능 추가에 대해 논의했습니다. 사용자 피드백을 분석한 결과, 실시간 데이터 업데이트가 가장 시급한 개선 사항으로 확인되었습니다.',
-    keyPoints: [
-      '최근 1달간 사용자 피드백 237건 수집',
-      '실시간 데이터 업데이트 요청이 89건으로 가장 많음',
-      'WebSocket 기반 실시간 데이터 표시 기능 추가 결정',
-      '드래그앤드롭 위젯 배치 시스템 도입',
-      'React 19, TypeScript 5, Tailwind CSS로 기술 스택 확정',
-    ],
-    decisions: [
-      '다음 주부터 와이어프레임 및 기술 설계 시작',
-      'Socket.io 또는 WebSocket을 사용한 실시간 통신 구현',
-      '5주간의 개발 일정 확정 (베타 릴리스 목표)',
-    ],
-    actionItems: [
-      { task: '와이어프레인 3개 안 작성', assignee: '김디자인', deadline: '목요일까지', priority: 'high' },
-      { task: '기술 스택 검토 및 샘플 구현', assignee: '박개발', deadline: '금요일까지', priority: 'high' },
-      { task: '사용자 시나리오 작성 및 우선순위 정리', assignee: '이기획', deadline: '수요일까지', priority: 'high' },
-      { task: 'Recharts 또는 Chart.js 차트 라이브러리 검토', assignee: '박개발', priority: 'medium' },
-    ],
-  };
 }
 
 export async function POST(request: NextRequest) {
@@ -158,9 +127,9 @@ export async function POST(request: NextRequest) {
       contextLength: context?.length || 0,
     });
 
-    if (!text) {
-      console.warn('[API] 텍스트 없음');
-      return NextResponse.json({ error: '텍스트가 필요합니다.' }, { status: 400 });
+    const validationError = validateTranscript(text);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
     // 긴 회의록(>12K자)은 1회 호출에 통째 넣으면 출력 JSON이 8192 토큰에서 잘려

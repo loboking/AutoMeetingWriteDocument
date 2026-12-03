@@ -1,32 +1,36 @@
 'use client';
 
-import { useState } from 'react';
-import { FileText, Loader2, Sparkles, RefreshCw, AlertTriangle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { FileText, Loader2, Sparkles, RefreshCw } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useMeetingStore } from '@/store/meetingStore';
 import { authedFetch, cachedGenerationFetch } from '@/lib/authFetch';
 
-// 최대 권장 텍스트 길이 (토큰 제한 고려)
-const MAX_RECOMMENDED_LENGTH = 15000;
+import { MAX_TEXT_CHARS, validateTranscript } from '@/lib/inputPolicy';
 
-export function TranscriptViewer() {
+export function TranscriptViewer({ onBusyChange }: { onBusyChange?: (busy: boolean) => void } = {}) {
   const currentMeeting = useMeetingStore(s => s.currentMeeting);
   const { updateCurrentMeeting, updateMeetingStep } = useMeetingStore();
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [editedTranscript, setEditedTranscript] = useState(currentMeeting?.transcript || '');
   const [summarizeProgress, setSummarizeProgress] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const busy = isSummarizing || isRegenerating;
+  useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false); }, [busy, onBusyChange]);
 
   // 변환 재생성 (오디오 파일 필요)
   const handleRegenerateTranscript = async () => {
     const audioUrl = currentMeeting?.audioUrl;
     if (!audioUrl) {
-      alert('녹음 파일이 없어서 재변환할 수 없습니다.\n오디오 파일을 다시 녹음하거나 업로드해주세요.');
+      setErrorMessage('녹음 파일이 없어서 재변환할 수 없습니다.\n오디오 파일을 다시 녹음하거나 업로드해주세요.');
       return;
     }
 
+    setErrorMessage('');
     setIsRegenerating(true);
     try {
       // 오디오 URL에서 Blob을 가져와서 File로 변환
@@ -51,7 +55,7 @@ export function TranscriptViewer() {
       updateCurrentMeeting({ transcript: text });
     } catch (error) {
       console.error('Transcribe regenerate error:', error);
-      alert('재변환에 실패했습니다.');
+      setErrorMessage('재변환에 실패했습니다.');
     } finally {
       setIsRegenerating(false);
     }
@@ -60,22 +64,14 @@ export function TranscriptViewer() {
   const handleSummarize = async () => {
     if (!editedTranscript.trim()) return;
 
-    // 텍스트 길이 확인
-    if (editedTranscript.length > MAX_RECOMMENDED_LENGTH) {
-      const confirmed = confirm(
-        `텍스트가 너무 길어서 API 요청이 실패할 수 있습니다.\n\n` +
-        `현재 길이: ${editedTranscript.length.toLocaleString()}자\n` +
-        `권장 길이: ${MAX_RECOMMENDED_LENGTH.toLocaleString()}자\n\n` +
-        `계속 진행하시겠습니까?`
-      );
-      if (!confirmed) return;
-    }
+    const validationError = validateTranscript(editedTranscript);
+    if (validationError) { setErrorMessage(validationError); return; }
 
+    setErrorMessage('');
     setIsSummarizing(true);
-    updateMeetingStep('summarizing');
 
     // 진행 상태 메시지
-    setSummarizeProgress('API 요청 준비 중...');
+    setSummarizeProgress('회의 내용을 준비하고 있어요...');
 
     try {
       console.log('[Frontend] 요약 요청 시작', {
@@ -83,26 +79,10 @@ export function TranscriptViewer() {
         title: currentMeeting?.title,
       });
 
-      // 음성 STT 출처(transcriptSegments 존재)면 맥락 보정 1회 — 한국어 STT 오인식 교정(회의 내용 정확 파악 1순위)
-      let textForSummary = editedTranscript;
-      if (currentMeeting?.transcriptSegments && currentMeeting.transcriptSegments.length > 0) {
-        try {
-          setSummarizeProgress('회의 내용 맥락 보정 중...');
-          const refineRes = await authedFetch('/api/refine-transcript', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ transcript: editedTranscript }),
-          });
-          if (refineRes.ok) {
-            const { refined } = await refineRes.json();
-            if (refined && refined.trim()) textForSummary = refined;
-          }
-        } catch {
-          // 보정 실패 시 원문으로 진행 (파이프라인 끊지 않음)
-        }
-      }
+      // 사용자가 검토한 원문 그대로 요약한다. 자동 보정 응답의 길이 제한으로 뒤쪽이 빠지는 것을 막는다.
+      const textForSummary = editedTranscript;
 
-      setSummarizeProgress('AI 모델에 요청 전송 중...');
+      setSummarizeProgress('중요한 논의와 결정 사항을 찾고 있어요...');
 
       const response = await cachedGenerationFetch('/api/summarize', {
         method: 'POST',
@@ -138,7 +118,7 @@ export function TranscriptViewer() {
       setSummarizeProgress('');
     } catch (error) {
       console.error('Summarize error:', error);
-      alert('요약 생성에 실패했습니다. 다시 시도해주세요.');
+      setErrorMessage('요약 생성에 실패했습니다. 다시 시도해주세요.');
       updateMeetingStep('transcribing');
       setSummarizeProgress('');
     } finally {
@@ -160,7 +140,8 @@ export function TranscriptViewer() {
   }
 
   return (
-    <div className="relative">
+    <div className="relative space-y-4">
+      {errorMessage && <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>}
       {/* 요약 중 전체 화면 로딩 오버레이 */}
       {isSummarizing && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-lg">
@@ -174,17 +155,17 @@ export function TranscriptViewer() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2">
               <FileText className="w-5 h-5" />
               변환된 텍스트
             </CardTitle>
           <Button
             onClick={handleRegenerateTranscript}
-            disabled={isRegenerating || !currentMeeting?.audioUrl}
+            disabled={busy || !currentMeeting?.audioUrl}
             variant="outline"
             size="sm"
-            title={!currentMeeting?.audioUrl ? '새로고침 후에는 원본 오디오가 없어 재변환할 수 없습니다 (transcript는 유지됨)' : undefined}
+            title={!currentMeeting?.audioUrl ? '음성 변환을 다시 실행하려면 원본 오디오가 필요합니다.' : undefined}
           >
             {isRegenerating ? (
               <>
@@ -202,26 +183,28 @@ export function TranscriptViewer() {
         {/* 새로고침 후 원본 오디오 소실: transcript는 있으나 재변환 불가 안내(파일 업로드 경로) */}
         {currentMeeting?.transcript && !currentMeeting?.audioUrl && (
           <p className="text-xs text-slate-500 mt-2">
-            새로고침 후에는 원본 오디오가 없어 재변환할 수 없습니다. 변환된 텍스트는 그대로 유지되며, 직접 수정할 수 있습니다.
+            텍스트 내용을 직접 수정할 수 있어요. 원본 오디오가 있는 회의만 음성 변환을 다시 실행할 수 있습니다.
           </p>
         )}
       </CardHeader>
       <CardContent className="space-y-4">
         <Textarea
           value={editedTranscript}
-          onChange={(e) => setEditedTranscript(e.target.value)}
+          onChange={(e) => { setEditedTranscript(e.target.value); updateCurrentMeeting({ transcript: e.target.value }); }}
+          aria-label="회의 전사 내용"
+          readOnly={isSummarizing || isRegenerating}
           placeholder="변환된 텍스트가 여기에 표시됩니다..."
-          className="min-h-[400px] font-mono text-sm"
+          className="min-h-[280px] sm:min-h-[400px] text-base leading-relaxed"
         />
 
         <div className="flex justify-end gap-2">
-          <span className={`text-sm self-center ${editedTranscript.length > MAX_RECOMMENDED_LENGTH ? 'text-amber-500 font-medium' : 'text-slate-500'}`}>
+          <span className={`text-sm self-center ${editedTranscript.length > MAX_TEXT_CHARS ? 'text-amber-500 font-medium' : 'text-slate-500'}`}>
             {editedTranscript.length.toLocaleString()}자
-            {editedTranscript.length > MAX_RECOMMENDED_LENGTH && ' (권장 길이 초과)'}
+            {editedTranscript.length > MAX_TEXT_CHARS && ' (입력 한도 초과)'}
           </span>
           <Button
             onClick={handleSummarize}
-            disabled={isSummarizing || !editedTranscript.trim()}
+            disabled={busy || !!validateTranscript(editedTranscript)}
             size="lg"
           >
             {isSummarizing ? (
@@ -238,19 +221,8 @@ export function TranscriptViewer() {
           </Button>
         </div>
 
-        {/* 텍스트 길이 경고 */}
-        {editedTranscript.length > MAX_RECOMMENDED_LENGTH && (
-          <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-amber-800 dark:text-amber-200">
-              <p className="font-medium">텍스트가 너무 길어서 API 요청이 실패할 수 있습니다.</p>
-              <p className="mt-1">
-                현재 <strong>{editedTranscript.length.toLocaleString()}자</strong> (권장: {MAX_RECOMMENDED_LENGTH.toLocaleString()}자 이하)
-              </p>
-              <p className="mt-1">불필요한 내용을 삭제하거나, 여러 부분으로 나눠서 요약을 진행해주세요.</p>
-            </div>
-          </div>
-        )}
+        <p className="text-xs text-muted-foreground">최대 100,000자. 12,000자를 넘는 본문은 나누어 요약하며 처리 시간이 길어질 수 있습니다.</p>
+        {editedTranscript.trim().length > MAX_TEXT_CHARS && <p role="alert" className="text-sm text-destructive">{validateTranscript(editedTranscript)}</p>}
       </CardContent>
     </Card>
     </div>

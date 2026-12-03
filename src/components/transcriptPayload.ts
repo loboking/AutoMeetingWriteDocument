@@ -8,4 +8,5 @@ export interface TranscriptPayload {
   segments?: TranscriptSegment[];
   duration?: number;
   audioUrl?: string;
+  source?: 'recording' | 'file' | 'text';
 }
