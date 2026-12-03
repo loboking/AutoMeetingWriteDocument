@@ -1,0 +1,32 @@
+# Local credentials, build outputs and development metadata
+.env*
+.git/
+.vercel/
+.next/
+node_modules/
+*.tsbuildinfo
+.DS_Store
+.claude/
+.context/
+.impeccable/
+.gstack/
+.firebase/
+firebase-debug*.log
+.dev.vars
+
+# Separate services and local verification files
+functions/
+workers/
+tmp/
+tmp_*
+e2e/
+test-results/
+playwright-report/
+playwright.config.ts
+docs/
+PRODUCT.md
+
+# Unrelated prototypes stay local and are not part of the meeting service
+src/app/moon-archivist-test/
+src/app/today-fortune-test/
+public/today-fortune-test/

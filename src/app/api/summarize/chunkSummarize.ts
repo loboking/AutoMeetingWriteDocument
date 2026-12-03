@@ -17,45 +17,25 @@ export function splitTranscript(text: string, target = CHUNK_TARGET_CHARS): stri
   if (!trimmed) return [];
   if (trimmed.length <= target) return [trimmed];
 
-  const paragraphs = trimmed.split(/\n\s*\n/);
+  if (!Number.isInteger(target) || target < 2) throw new Error('target must be an integer >= 2');
   const chunks: string[] = [];
-  let cur = '';
-  const flush = () => {
-    const t = cur.trim();
-    if (t) chunks.push(t);
-    cur = '';
-  };
-
-  for (const para of paragraphs) {
-    // 문단 자체가 target보다 크면 줄 단위로 쪼갠다(재귀 대신 인라인 — 1단계면 충분).
-    if (para.length > target) {
-      flush();
-      const lines = para.split('\n');
-      let lineBuf = '';
-      for (const ln of lines) {
-        const candidate = lineBuf ? lineBuf + '\n' + ln : ln;
-        if (candidate.length > target && lineBuf) {
-          chunks.push(lineBuf.trim());
-          lineBuf = ln;
-        } else {
-          lineBuf = candidate;
-        }
-      }
-      if (lineBuf.trim()) cur = lineBuf; // 남은 줄은 다음 문단과 합칠 수 있게 cur로
-      continue;
+  let offset = 0;
+  while (offset < trimmed.length) {
+    let end = Math.min(offset + target, trimmed.length);
+    if (end < trimmed.length) {
+      // 가능한 경우 문단/줄/공백에서 자르되, 긴 한 줄도 반드시 상한 이하로 분할한다.
+      const window = trimmed.slice(offset, end);
+      const boundary = Math.max(window.lastIndexOf('\n'), window.lastIndexOf(' '));
+      if (boundary >= target / 2) end = offset + boundary + 1;
+      // UTF-16 surrogate pair 중간에서는 자르지 않는다.
+      const previous = trimmed.charCodeAt(end - 1);
+      const next = trimmed.charCodeAt(end);
+      if (previous >= 0xd800 && previous <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end--;
     }
-    const candidate = cur ? cur + '\n\n' + para : para;
-    if (candidate.length > target && cur) {
-      flush();
-      cur = para;
-    } else {
-      cur = candidate;
-    }
+    chunks.push(trimmed.slice(offset, end));
+    offset = end;
   }
-  flush();
-
-  // 분할 결과가 1개 이하면 원본 통째(분할 무의미).
-  return chunks.length > 1 ? chunks : [trimmed];
+  return chunks;
 }
 
 // 분량이 임계치를 넘는지(=분할 필요) 판정. route가 이 값으로 분기.

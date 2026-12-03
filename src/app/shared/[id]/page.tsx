@@ -6,6 +6,9 @@ import { PrdViewer } from '@/components/PrdViewer';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { useMeetingStore } from '@/store/meetingStore';
 import { Loader2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Brand } from '@/components/Brand';
+import { Button } from '@/components/ui/button';
 
 export default function SharedPage() {
   const params = useParams();
@@ -33,7 +36,7 @@ export default function SharedPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
+        <div className="text-center" role="status">
           <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-slate-600" />
           <p className="text-slate-600">문서를 불러오는 중...</p>
         </div>
@@ -43,38 +46,28 @@ export default function SharedPage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center max-w-md">
+      <div className="flex items-center justify-center min-h-screen p-5 bg-background">
+        <div className="text-center max-w-md rounded-2xl bg-card border border-border p-8">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">문서를 찾을 수 없습니다</h1>
-          <p className="text-slate-600 mb-4">{error}</p>
-          <button
+          <p className="text-muted-foreground mb-6 leading-relaxed">공유 링크가 만료되었거나 삭제되었을 수 있어요. 링크를 확인한 뒤 다시 열어 주세요.</p>
+          <Button
             onClick={() => router.push('/')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            홈으로 이동
-          </button>
+            워크스페이스로
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="bg-amber-50 border-b border-amber-200 py-2">
-        <PageContainer width="wide" className="flex items-center justify-between">
-          <span className="text-amber-800 text-sm">
-            🔗 공유 문서 보기 모드
-          </span>
-          <button
-            onClick={() => router.push('/')}
-            className="text-amber-700 text-sm hover:underline"
-          >
-            새 문서 만들기 →
-          </button>
-        </PageContainer>
-      </div>
-      <PrdViewer />
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card px-5 py-5 pr-28"><Link href="/" aria-label="워크스페이스로"><Brand /></Link></header>
+      <PageContainer width="wide" className="py-7 sm:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6"><h1 className="text-xl font-semibold">공유받은 기획 문서</h1><Button variant="outline" onClick={() => router.push('/')}>내 워크스페이스로</Button></div>
+        <PrdViewer />
+      </PageContainer>
     </div>
   );
 }

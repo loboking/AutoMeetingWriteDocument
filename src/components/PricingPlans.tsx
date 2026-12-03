@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { PLANS, PAID_PLAN_IDS, type PlanId } from '@/lib/plans';
 import { authedFetch } from '@/lib/authFetch';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2, Check } from 'lucide-react';
 
@@ -33,6 +35,9 @@ function loadPaddle(): Promise<any> {
 }
 
 export default function PricingPlans() {
+  const [statusLoaded, setStatusLoaded] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [canceling, setCanceling] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,8 +49,8 @@ export default function PricingPlans() {
       const res = await authedFetch('/api/billing/status');
       if (res.ok) setStatus(await res.json());
     } catch {
-      // 비로그인 등 — free로 둠
-    }
+      // 비로그인 방문자는 로그인 링크를 표시합니다.
+    } finally { setStatusLoaded(true); }
   };
   useEffect(() => {
     loadStatus();
@@ -105,16 +110,27 @@ export default function PricingPlans() {
 
   const cancel = async () => {
     setError(null);
-    if (!confirm('구독을 취소할까요? 이번 결제 기간 끝까지는 계속 이용할 수 있습니다.')) return;
-    const res = await authedFetch('/api/billing/cancel', { method: 'POST' });
-    if (res.ok) await loadStatus();
-    else setError('취소에 실패했습니다.');
+    setCanceling(true);
+    try {
+      const res = await authedFetch('/api/billing/cancel', { method: 'POST' });
+      if (!res.ok) throw new Error('구독을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      await loadStatus();
+      setConfirmCancel(false);
+    } catch (error) { setError(error instanceof Error ? error.message : '취소 중 오류가 발생했습니다.'); }
+    finally { setCanceling(false); }
   };
 
   const currentPlan = status?.plan ?? 'free';
 
   return (
     <div>
+      <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>구독을 취소할까요?</AlertDialogTitle><AlertDialogDescription>이번 결제 기간이 끝날 때까지 현재 요금제를 이용할 수 있어요.</AlertDialogDescription></AlertDialogHeader>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <AlertDialogFooter><AlertDialogCancel disabled={canceling}>유지하기</AlertDialogCancel><Button variant="destructive" disabled={canceling} onClick={() => { void cancel(); }}>{canceling ? '처리 중...' : '구독 취소하기'}</Button></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {confirming && (
         <p className="mb-4 rounded-md bg-blue-50 px-4 py-2 text-sm text-blue-700">
           {confirming === 'waiting'
@@ -122,28 +138,28 @@ export default function PricingPlans() {
             : '결제는 접수되었지만 반영이 늦어지고 있습니다. 다시 결제하지 마시고, 몇 분 뒤에도 그대로면 wisemanroot@gmail.com 으로 문의해 주세요.'}
         </p>
       )}
-      {error && (
-        <p className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>
+      {error && !confirmCancel && (
+        <p role="alert" className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>
       )}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3">
         {(Object.values(PLANS)).map((plan) => {
-          const isCurrent = plan.id === currentPlan;
+          const isCurrent = !!status && plan.id === currentPlan;
           const isPaid = PAID_PLAN_IDS.includes(plan.id);
           return (
-            <Card key={plan.id} className={isCurrent ? 'border-primary ring-1 ring-primary' : ''}>
+            <Card key={plan.id} className={`gap-7 rounded-2xl px-2 py-7 sm:px-3 ${isCurrent ? 'ring-1 ring-primary' : 'ring-border'}`}>
               <CardHeader>
-                <CardTitle className="flex items-center justify-between">
+                <CardTitle className="flex items-center justify-between text-lg">
                   {plan.name}
                   {isCurrent && (
-                    <span className="text-xs font-normal text-primary">현재 플랜</span>
+                    <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-primary">현재 플랜</span>
                   )}
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
                   {plan.priceKRW === 0 ? '무료' : `월 ${plan.priceKRW.toLocaleString()}원`}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <ul className="space-y-1 text-sm text-muted-foreground">
+              <CardContent className="flex flex-1 flex-col gap-6">
+                <ul className="flex-1 space-y-3 text-sm text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary" /> 월 프로젝트 {plan.monthlyMeetings}건
                   </li>
@@ -159,11 +175,13 @@ export default function PricingPlans() {
                     </li>
                   )}
                 </ul>
-                {isPaid && !isCurrent && currentPlan === 'free' && (
-                  <Button className="w-full" disabled={busy !== null} onClick={() => subscribe(plan.id)}>
+                {status && isPaid && !isCurrent && currentPlan === 'free' && (
+                  <Button className="h-11 w-full" disabled={busy !== null || !!confirming} onClick={() => subscribe(plan.id)}>
                     {busy === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : '구독하기'}
                   </Button>
                 )}
+                {!status && statusLoaded && <Link href="/" className={buttonVariants({ variant: isPaid ? 'outline' : 'default', size: 'lg' })}>{isPaid ? '로그인 후 구독하기' : '무료로 시작하기'}</Link>}
+                {!statusLoaded && <p role="status" className="text-xs text-muted-foreground">계정 정보를 확인하고 있어요...</p>}
                 {isCurrent && isPaid && (
                   <div className="space-y-1">
                     {status?.cancelAtPeriodEnd ? (
@@ -173,7 +191,7 @@ export default function PricingPlans() {
                           : '취소 예약됨'}
                       </p>
                     ) : (
-                      <Button variant="outline" className="w-full" onClick={cancel}>
+                      <Button variant="outline" className="h-11 w-full" onClick={() => setConfirmCancel(true)}>
                         구독 취소
                       </Button>
                     )}

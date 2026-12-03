@@ -1,3 +1,4 @@
+import { MAX_AUDIO_BYTES } from '@/lib/inputPolicy';
 // 음성 → 텍스트 공용 클라이언트 헬퍼. FileUploader/VoiceRecorder/page.tsx 3곳이 공유.
 // 흐름: 저장소 업로드 → 서명URL → /api/transcribe(JSON) → (503이면 브라우저 STT 폴백)
 //      → finally에서 임시 사본 삭제(고아 방지). 저장소 업로드 실패 시 multipart 직접 POST 폴백.
@@ -87,6 +88,8 @@ export async function transcribeAudio(
   language: string,
   deps: TranscribeDeps
 ): Promise<TranscribeResult> {
+  if (!blob.size) throw new Error('빈 녹음 파일입니다.');
+  if (blob.size > MAX_AUDIO_BYTES) throw new Error('오디오는 최대 500MB까지 받습니다. 원본을 나누어 업로드해 주세요.');
   const storage = getRecordingStorage();
   let ref: string | null = null;
   let succeeded = false;

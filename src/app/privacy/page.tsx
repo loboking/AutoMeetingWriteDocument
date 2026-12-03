@@ -1,3 +1,4 @@
+import { LegalPage } from '@/components/layout/LegalPage';
 // 개인정보처리방침 (베타). 회의 녹취록=민감 업무정보. 국외이전 고지 포함. 법률 검토 필요.
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/PageContainer';
@@ -6,6 +7,7 @@ export const metadata = { title: '개인정보처리방침 - MeetingAutoDocs' };
 
 export default function PrivacyPage() {
   return (
+    <LegalPage active="/privacy">
     <PageContainer width="narrow" className="py-10 text-foreground">
       <h1 className="text-2xl font-bold mb-2">개인정보처리방침</h1>
       <p className="text-sm text-muted-foreground mb-8">
@@ -60,5 +62,6 @@ export default function PrivacyPage() {
       </p>
       <Link href="/" className="inline-block mt-4 text-sm text-primary underline">← 돌아가기</Link>
     </PageContainer>
+    </LegalPage>
   );
 }

@@ -2,22 +2,23 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/apiAuth';
 import { getServerProvider } from '@/lib/stt/factory';
 import { canChunk, needsChunking, transcribeChunked } from '@/lib/stt/chunkTranscribe';
+import { MAX_AUDIO_BYTES } from '@/lib/inputPolicy';
 import { NO_STT_PROVIDER } from '@/lib/stt/types';
 
 export const runtime = 'nodejs';
-// maxDuration 900: 59분 회의록 Gemini generateContent(301s+) 처리. Vercel Pro 플랜 필수(900s 상한).
-// Hobby 플랜이면 300s로 제한 → 배포 시 Vercel이 거부/캡. 그땐 하이브리드(Whisper chunked + Gemini 화자 추정) 백업안.
+// 서버 처리 제한 시간이며 녹음 가능한 길이를 뜻하지 않는다.
 export const maxDuration = 300;
 
-// 단일 Whisper 호출 상한(25MB 직전). 분할 가능 포맷(mp3)은 청크로 우회 → 크기 무관.
+// 단일 Whisper 호출 상한(25MB 직전). 분할 가능 포맷(mp3)은 청크로 처리하되 전체 500MB 상한을 적용한다.
 const SINGLE_CALL_MAX_BYTES = 24 * 1024 * 1024;
 const SINGLE_CALL_MAX_MB = 24;
-const TOO_LARGE_MESSAGE = `오디오 파일이 너무 큽니다. (mp3는 무제한, 그 외 포맷은 최대 ${SINGLE_CALL_MAX_MB}MB) 긴 녹음은 mp3로 변환하거나 파일을 나눠 올려주세요.`;
+const TOO_LARGE_MESSAGE = `오디오 파일이 너무 큽니다. (전체 상한 500MB, Whisper 사용 시 MP3 외 형식은 최대 ${SINGLE_CALL_MAX_MB}MB) 긴 녹음은 mp3로 변환하거나 파일을 나눠 올려주세요.`;
 
 // 큰 파일 거부 여부: 분할 가능 포맷이면 통과(청크 처리), 아니면 단일 호출 상한 적용.
 // 이 상한은 Whisper 단일 요청 한계(25MB)에서 온 것 — Gemini는 File API로 파일 크기와
 // 무관하게 처리하므로(938MB 테스트 확인, 2026-08) gemini-audio provider일 땐 적용 제외.
 function isTooLarge(byteLength: number, contentType?: string, providerName?: string): boolean {
+  if (byteLength > MAX_AUDIO_BYTES) return true;
   if (providerName === 'gemini-audio') return false;
   if (canChunk(contentType)) return false; // mp3 등 → 청크로 처리하므로 크기 무관
   return byteLength > SINGLE_CALL_MAX_BYTES;
@@ -88,7 +89,7 @@ async function resolveAudio(
   const audioFile = formData.get('audioFile') as File | null;
   const language = (formData.get('language') as string) || 'ko';
 
-  if (!audioFile) {
+  if (!(audioFile instanceof File) || !audioFile.size) {
     return { errorResponse: NextResponse.json({ error: '오디오 파일이 필요합니다.' }, { status: 400 }) };
   }
   if (isTooLarge(audioFile.size, audioFile.type || undefined, providerName)) {

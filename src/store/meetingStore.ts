@@ -878,11 +878,8 @@ export const useMeetingStore = create<MeetingStore>()(
 
       updateMeetingStep: (step) => {
         set({ currentStep: step });
-        if (get().currentMeeting) {
-          set({
-            currentMeeting: { ...get().currentMeeting!, step },
-          });
-        }
+        // 목록과 동기화 대상에도 단계를 저장해야 다시 열 때 작업 위치가 유지된다.
+        get().updateCurrentMeeting({ step });
       },
 
       updateCurrentMeeting: (updates) => {
@@ -1250,16 +1247,20 @@ export const useMeetingStore = create<MeetingStore>()(
 
         // 데이터가 전혀 없으면 녹음부터 — 'idle'은 표시 탭이 없어 빈 화면이 된다.
         let inferredStep: MeetingStep = 'recording';
-        if (hasDocuments || hasSummary) {
+        if (hasDocuments) {
           inferredStep = 'done';
-        } else if (hasTranscript) {
+        } else if (hasSummary) {
           inferredStep = 'summarizing';
-        } else if (meeting.audioUrl) {
+        } else if (hasTranscript || meeting.audioUrl) {
           inferredStep = 'transcribing';
         }
 
         // 저장된 step이 있으면 우선, 단 'idle'은 표시 탭이 없으므로 추론값으로 보정
-        const step = meeting.step && meeting.step !== 'idle' ? meeting.step : inferredStep;
+        const savedStepIsAvailable = meeting.step === 'recording'
+          || (meeting.step === 'transcribing' && (hasTranscript || !!meeting.audioUrl))
+          || (meeting.step === 'summarizing' && hasSummary)
+          || (meeting.step === 'done' && (hasSummary || hasDocuments));
+        const step = savedStepIsAvailable ? meeting.step! : inferredStep;
         set({ currentMeeting: meeting, currentStep: step });
       },
 

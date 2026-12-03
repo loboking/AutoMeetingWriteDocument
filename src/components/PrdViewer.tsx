@@ -13,6 +13,8 @@ import { contentToHtml, buildDocxBlob, buildXlsxBlob, buildPptxBlob, buildPdfBlo
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
 import {
   AlertDialog,
@@ -82,7 +84,8 @@ function ZoomBox({ title, children, onZoom }: { title: string; children: React.R
   );
 }
 
-export function PrdViewer() {
+export function PrdViewer({ onBusyChange }: { onBusyChange?: (busy: boolean) => void } = {}) {
+  const [feedback, setFeedback] = useState('');
   const { currentMeeting, updateCurrentMeeting, toggleCompleteDoc, isDocCompleted, getNextIncompleteDoc, setAutoAdvance } = useMeetingStore();
   const {
     getDocStatus,
@@ -165,6 +168,8 @@ export function PrdViewer() {
   }>({ status: 'idle' });
 
   const [editedContent, setEditedContent] = useState('');
+  const busy = isGenerating || isSingleGenerating;
+  useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false); }, [busy, onBusyChange]);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [showShareSuccess, setShowShareSuccess] = useState(false);
@@ -391,7 +396,7 @@ export function PrdViewer() {
 
   const handleGenerateDoc = async (docType: DocType, forceProceed = false) => {
     if (!currentMeeting?.summary) {
-      alert('먼저 요약을 생성해주세요.');
+      setFeedback('먼저 요약을 생성해주세요.');
       return;
     }
 
@@ -400,7 +405,7 @@ export function PrdViewer() {
     {
       const st = useMeetingStore.getState();
       if (st.isGenerating || st.activeJob?.status === 'running') {
-        alert('전체 생성 또는 일괄 갱신이 진행 중입니다. 끝난 뒤에 다시 시도해주세요.');
+        setFeedback('전체 생성 또는 일괄 갱신이 진행 중입니다. 끝난 뒤에 다시 시도해주세요.');
         return;
       }
     }
@@ -409,7 +414,7 @@ export function PrdViewer() {
     if (currentMeeting?.id) {
       const { can, reason } = canRegenerateDoc(currentMeeting.id, docType);
       if (!can) {
-        alert(`이 문서는 ${reason || '고정되어 있어'} AI가 수정할 수 없습니다.\n고정을 해제한 후 다시 시도해주세요.`);
+        setFeedback(`이 문서는 ${reason || '고정되어 있어'} AI가 수정할 수 없습니다.\n고정을 해제한 후 다시 시도해주세요.`);
         return;
       }
     }
@@ -418,7 +423,7 @@ export function PrdViewer() {
     const { canGenerate, missing } = canGenerateDoc(docType, documents);
     if (!canGenerate) {
       const missingNames = missing.map(dep => DOCUMENTS.find(d => d.key === dep)?.title || dep).join(', ');
-      alert(`먼저 다음 문서를 생성해주세요:\n\n${missingNames}`);
+      setFeedback(`먼저 다음 문서를 생성해주세요:\n\n${missingNames}`);
       return;
     }
 
@@ -623,7 +628,7 @@ export function PrdViewer() {
       saveAs(zipBlob, `${safeTitle}-전체문서-${format}-${timestamp}.zip`);
     } catch (e) {
       console.error('전체 내보내기 실패:', e);
-      alert('전체 내보내기에 실패했습니다. 다시 시도해주세요.');
+      setFeedback('전체 내보내기에 실패했습니다. 다시 시도해주세요.');
     } finally {
       setExporting(false);
     }
@@ -643,14 +648,14 @@ export function PrdViewer() {
           label: 'PNG',
           onClick: async () => {
             if (!(await downloadMermaidPng(code, `${sanitizeFilename(title)}-${lightboxTs()}.png`)))
-              alert('PNG 변환에 실패했습니다. SVG로 시도해 주세요.');
+              setFeedback('PNG 변환에 실패했습니다. SVG로 시도해 주세요.');
           },
         },
         {
           label: 'SVG',
           onClick: async () => {
             if (!(await downloadMermaidSvg(code, `${sanitizeFilename(title)}-${lightboxTs()}.svg`)))
-              alert('SVG 내보내기에 실패했습니다.');
+              setFeedback('SVG 내보내기에 실패했습니다.');
           },
         },
       ],
@@ -673,7 +678,7 @@ export function PrdViewer() {
           label: 'PNG',
           onClick: async () => {
             if (!(await downloadElementPng(srcEl, `${sanitizeFilename(title)}-${lightboxTs()}.png`)))
-              alert('이미지 변환에 실패했습니다.');
+              setFeedback('이미지 변환에 실패했습니다.');
           },
         },
       ],
@@ -695,7 +700,7 @@ export function PrdViewer() {
     // 최소 하나의 문서가 있는지 확인
     const hasDoc = Object.values(documents).some(d => d && d.trim().length > 0);
     if (!hasDoc) {
-      alert('공유할 문서가 없습니다. 먼저 문서를 생성해주세요.');
+      setFeedback('공유할 문서가 없습니다. 먼저 문서를 생성해주세요.');
       return;
     }
 
@@ -725,7 +730,7 @@ export function PrdViewer() {
       setTimeout(() => setShowShareSuccess(false), 3000);
     } catch (error) {
       console.error('Share error:', error);
-      alert(error instanceof Error ? error.message : '공유 링크 생성에 실패했습니다.');
+      setFeedback(error instanceof Error ? error.message : '공유 링크 생성에 실패했습니다.');
     } finally {
       setSharing(false);
     }
@@ -795,7 +800,7 @@ export function PrdViewer() {
 
       // 순차적 진행 모드 체크
       if (sequentialMode && !isDocCompleted(activeDoc)) {
-        alert(`먼저 "${DOCUMENTS[flatIndex]?.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
+        setFeedback(`먼저 "${DOCUMENTS[flatIndex]?.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
         return;
       }
 
@@ -996,54 +1001,16 @@ export function PrdViewer() {
     <div className="relative">
       {/* 다이어그램/이미지 확대+다운로드 라이트박스 */}
       <MediaLightbox state={lightbox} onClose={() => setLightbox(null)} />
-      {/* 햄버거 버튼 - 항상 표시 */}
-      <button
-        onClick={() => {
-          setSidebarOpen(true);
-          setTimeout(() => {
-            if (treeRef.current) {
-              treeRef.current.scrollTop = 0;
-            }
-          }, 100);
-        }}
-        className="fixed top-4 left-4 z-50 p-2 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
-        aria-label="문서 목록 열기"
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-
-      {/* 슬라이드 사이드바 - 항상 숨겨져 있음, 버튼으로만 열림 */}
-      <div
-        className={`
-          fixed top-0 left-0 z-50 h-full w-80 max-w-[80vw]
-          bg-white dark:bg-slate-900
-          border-r border-slate-200 dark:border-slate-700
-          transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        `}
-      >
-        {/* 사이드바 헤더 */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">문서 목록</h2>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
-            aria-label="닫기"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
+      {feedback && <Alert className="mb-4"><AlertDescription className="flex items-start justify-between gap-3"><span className="whitespace-pre-line">{feedback}</span><Button variant="ghost" size="icon" onClick={() => setFeedback('')} aria-label="안내 닫기"><X size={16} /></Button></AlertDescription></Alert>}
+      <Dialog open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <DialogContent className="sm:max-w-md max-h-[85svh] p-5">
+          <DialogHeader><DialogTitle>기획 문서 목록</DialogTitle><DialogDescription>문서를 선택해 내용을 확인하거나 생성을 이어가세요.</DialogDescription></DialogHeader>
         {/* 문서 목록 영역 */}
         <div
           id="document-list-container"
           ref={treeRef}
           className="overflow-y-auto overflow-x-hidden"
-          style={{ height: 'calc(100% - 60px)', minHeight: '400px' }}
+          style={{ maxHeight: '60svh' }}
         >
           {/* orientation="vertical" 필수: 없으면 Tabs 루트가 가로(flex-row)로 렌더되어
               세로 사이드바 항목들이 컨테이너 밖으로 밀려 상위 항목(PRD 등)이 잘림 */}
@@ -1055,12 +1022,13 @@ export function PrdViewer() {
             if (sequentialMode && docIndex > 0) {
               const prevDoc = DOCUMENTS[docIndex - 1];
               if (!isDocCompleted(prevDoc.key)) {
-                alert(`먼저 "${prevDoc.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
+                setFeedback(`먼저 "${prevDoc.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
                 return;
               }
             }
 
             setActiveDoc(newDoc);
+            setSidebarOpen(false);
 
             // 스크롤을 맨 위로 초기화
             setTimeout(() => {
@@ -1092,19 +1060,19 @@ export function PrdViewer() {
                     value={doc.key}
                     className="gap-2 text-sm w-full justify-start px-3 py-2 h-auto rounded-md
                              text-slate-900 dark:text-slate-100
-                             data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800
-                             data-[state=active]:shadow-sm
+                             data-active:bg-white dark:data-active:bg-slate-800
+                             data-active:shadow-sm
                              hover:bg-slate-100 dark:hover:bg-slate-800
                              transition-all duration-150 ease-in-out
                              border border-transparent
-                             data-[state=active]:border-slate-200 dark:data-[state=active]:border-slate-700
+                             data-active:border-slate-200 dark:data-active:border-slate-700
                              relative group
                              disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={isDisabled || isSequentiallyDisabled}
                     onClick={() => {
                       // 순차적 진행 모드에서 이전 문서 완료 경고
                       if (sequentialMode && hasDoc && !isCompleted && !isPrevCompleted) {
-                        alert(`먼저 "${prevDoc?.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
+                        setFeedback(`먼저 "${prevDoc?.title}" 문서를 완료해주세요.\n\n(문서 끝까지 스크롤하면 완료됩니다)`);
                       }
                     }}
                   >
@@ -1203,65 +1171,13 @@ export function PrdViewer() {
             </TabsList>
           </Tabs>
         </div>
-      </div>
-
-      {/* 메인 컨텐츠 영역 */}
-      <div className="flex-1 min-w-0">
-        {/* 상단 헤더 바 */}
-        <div className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-y-2 gap-3 sm:gap-6 px-4 sm:px-6 py-3 pl-16 sm:pl-6">
-            {/* 왼쪽: 문서 생성 현황 (모바일 숨김 — 햄버거 버튼 공간 + 플로팅 네비에 진행표시 있음) */}
-            <div className="hidden md:flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  문서 생성 현황
-                </span>
-                <span className="text-sm text-slate-500 dark:text-slate-400">
-                  {generatedCount} / {totalCount}개
-                </span>
-              </div>
-              {/* 진행도 바 */}
-              <div className="w-32 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
-                  style={{ width: `${(generatedCount / totalCount) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            {/* 중앙: 네비게이션 (이전/다음). 모바일은 화살표·제목 밀착(가운데 벌어짐 방지) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <Button
-                onClick={handlePreviousDoc}
-                disabled={flatIndex === 0}
-                variant="outline"
-                size="sm"
-                className="h-8 flex-shrink-0"
-              >
-                <ChevronLeft className="w-4 h-4 sm:mr-1" />
-                <span className="hidden sm:inline">이전</span>
-              </Button>
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300 max-w-[120px] sm:min-w-[120px] text-center truncate">
-                {doc?.title || activeDoc}
-              </span>
-              <Button
-                onClick={handleNextDoc}
-                disabled={flatIndex === DOCUMENTS.length - 1 || (sequentialMode && isDocCompleted(activeDoc) === false && !!currentContent)}
-                variant="outline"
-                size="sm"
-                className="h-8 flex-shrink-0"
-              >
-                <span className="hidden sm:inline">다음</span>
-                <ChevronRight className="w-4 h-4 sm:ml-1" />
-              </Button>
-            </div>
-
-            {/* 오른쪽: 학습 설정 (모바일 숨김 — 좁은 화면에서 네비 우선) */}
-            <div className="hidden lg:flex items-center gap-3 border-l border-slate-200 dark:border-slate-700 pl-4">
+          <div className="border-t border-border pt-4"><p className="text-xs font-medium mb-3">읽기 설정</p>            {/* 오른쪽: 학습 설정 (모바일 숨김 — 좁은 화면에서 네비 우선) */}
+            <div className="flex flex-wrap items-center gap-2">
               {/* 순차적 진행 모드 토글 */}
               <button
+                aria-pressed={sequentialMode}
                 onClick={() => setSequentialMode(!sequentialMode)}
-                className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                   sequentialMode
                     ? 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300'
                     : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1279,11 +1195,12 @@ export function PrdViewer() {
                   setAutoAdvanceState(newValue);
                   setAutoAdvance(newValue);
                 }}
-                className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                   autoAdvance
                     ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
                     : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
+                aria-pressed={autoAdvance}
                 title="자동 넘김: 문서를 다 읽으면 다음 문서로 자동 이동"
               >
                 {autoAdvance ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
@@ -1301,17 +1218,78 @@ export function PrdViewer() {
                       freezeDoc(currentMeeting.id, activeDoc);
                     }
                   }}
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                     isDocFrozen(currentMeeting.id, activeDoc)
                       ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
+                  aria-pressed={isDocFrozen(currentMeeting.id, activeDoc)}
                   title={isDocFrozen(currentMeeting.id, activeDoc) ? "문서 고정 해제: AI가 이 문서를 수정하지 않음" : "문서 고정: AI가 이 문서를 덮어쓰지 않음"}
                 >
                   {isDocFrozen(currentMeeting.id, activeDoc) ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
                   고정
                 </button>
               )}
+            </div>
+
+</div>
+        </DialogContent>
+      </Dialog>
+
+
+
+      {/* 메인 컨텐츠 영역 */}
+      <div className="flex-1 min-w-0">
+        {/* 상단 헤더 바 */}
+        <div className="relative z-10 rounded-xl bg-card border border-border mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-5 py-3">
+            <Button variant="outline" onClick={() => setSidebarOpen(true)} aria-label="기획 문서 목록 열기"><FileText size={16} aria-hidden="true" /> 문서 목록</Button>
+            {/* 왼쪽: 문서 생성 현황 (모바일 숨김 — 햄버거 버튼 공간 + 플로팅 네비에 진행표시 있음) */}
+            <div className="hidden md:flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  문서 생성 현황
+                </span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">
+                  {generatedCount} / {totalCount}개
+                </span>
+              </div>
+              {/* 진행도 바 */}
+              <div className="w-32 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-300"
+                  style={{ width: `${(generatedCount / totalCount) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            {/* 중앙: 네비게이션 (이전/다음). 모바일은 화살표·제목 밀착(가운데 벌어짐 방지) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <Button
+                onClick={handlePreviousDoc}
+                aria-label="이전 기획 문서"
+                disabled={flatIndex === 0}
+                variant="outline"
+                size="sm"
+                className="h-10 flex-shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4 sm:mr-1" />
+                <span className="hidden sm:inline">이전</span>
+              </Button>
+              <span className="text-sm font-medium text-slate-700 dark:text-slate-300 max-w-[120px] sm:min-w-[120px] text-center truncate">
+                {doc?.title || activeDoc}
+              </span>
+              <Button
+                onClick={handleNextDoc}
+                aria-label="다음 기획 문서"
+                disabled={flatIndex === DOCUMENTS.length - 1 || (sequentialMode && isDocCompleted(activeDoc) === false && !!currentContent)}
+                variant="outline"
+                size="sm"
+                className="h-10 flex-shrink-0"
+              >
+                <span className="hidden sm:inline">다음</span>
+                <ChevronRight className="w-4 h-4 sm:ml-1" />
+              </Button>
             </div>
 
             {/* 우측 액션 그룹 (모바일: 폭 초과 시 통째로 줄바꿈 → 버튼 잘림/밀림 방지) */}
@@ -1331,9 +1309,10 @@ export function PrdViewer() {
             ) : (
               <Button
                 onClick={handleGenerateAll}
+                aria-label="모든 기획 문서 생성"
                 disabled={!currentMeeting?.summary}
                 size="sm"
-                className="h-8 flex-shrink-0"
+                className="h-10 flex-shrink-0"
               >
                 <Plus className="w-4 h-4 sm:mr-2" />
                 <span className="hidden sm:inline">전체 생성</span>
@@ -1353,7 +1332,7 @@ export function PrdViewer() {
                 </div>
                 <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
+                    className="h-full bg-primary transition-all duration-300"
                     style={{ width: `${(generationProgress.completedDocs.length / generationProgress.totalLevels) * 100}%` }}
                   />
                 </div>
@@ -1372,11 +1351,12 @@ export function PrdViewer() {
             {/* 품질 검토 버튼 — 현재 활성 문서를 LLM으로 검증 (오너 요구) */}
             <Button
               onClick={handleQualityCheck}
+              aria-label="문서 품질 검토"
               disabled={!currentContent || qualityResult.status === 'checking'}
               title={!currentContent ? '본문이 없어 검증 불가' : '현재 문서를 LLM으로 품질 검증합니다'}
               size="sm"
               variant="outline"
-              className="h-8 flex-shrink-0"
+              className="h-10 flex-shrink-0"
             >
               {qualityResult.status === 'checking' ? (
                 <>
@@ -1394,11 +1374,12 @@ export function PrdViewer() {
             {/* 공유 버튼 */}
             <Button
               onClick={handleShare}
+              aria-label="문서 공유 링크 만들기"
               disabled={sharing || generatedCount === 0}
               title={generatedCount === 0 ? '생성된 문서가 없어 비활성화됨 — 먼저 문서를 생성하세요' : '문서 공유 링크 생성'}
               size="sm"
               variant="outline"
-              className="h-8 flex-shrink-0"
+              className="h-10 flex-shrink-0"
             >
               {sharing ? (
                 <>
@@ -1421,9 +1402,10 @@ export function PrdViewer() {
             {/* 모두 내보내기 (각 문서 개별파일 → ZIP, 포맷 선택) */}
             <DropdownMenu>
               <DropdownMenuTrigger
+                aria-label="문서 내보내기"
                 disabled={exporting || generatedCount === 0}
                 title={generatedCount === 0 ? '생성된 문서가 없어 비활성화됨 — 먼저 문서를 생성하세요' : '이 문서만 또는 전체를 내보내기'}
-                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-8 px-3 flex-shrink-0"
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-10 px-3 flex-shrink-0"
               >
                 {exporting ? (
                   <Loader2 className="w-4 h-4 sm:mr-2 animate-spin" />
@@ -1803,10 +1785,10 @@ export function PrdViewer() {
                         <>
                           {/* 보조 아이콘 액션(복사·인쇄) 한 묶음 */}
                           <div className="inline-flex rounded-md border divide-x">
-                            <Button onClick={handleCopy} variant="ghost" size="sm" className="rounded-none" title="복사">
+                            <Button aria-label={copied ? "문서 복사됨" : "문서 복사"} onClick={handleCopy} variant="ghost" size="sm" className="rounded-none" title="복사">
                               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                             </Button>
-                            <Button onClick={() => void handlePrint()} variant="ghost" size="sm" className="rounded-none" title="인쇄">
+                            <Button aria-label="문서 인쇄" onClick={() => void handlePrint()} variant="ghost" size="sm" className="rounded-none" title="인쇄">
                               <Printer className="w-4 h-4" />
                             </Button>
                           </div>
@@ -1819,52 +1801,20 @@ export function PrdViewer() {
                             }}
                             variant="outline"
                             size="sm"
-                            title="보기 모드"
+                            aria-label="문서 보기 모드 변경" title="보기 모드"
                           >
                             {docViewMode === 'raw' ? <BookOpen className="w-4 h-4" /> : docViewMode === 'preview' ? <Eye className="w-4 h-4" /> : docViewMode === 'visual' ? <Terminal className="w-4 h-4" /> : <Code className="w-4 h-4" />}
                           </Button>
                           {!docIsEditing && (
-                            <Button onClick={() => setIsEditing(true)} variant="outline" size="sm" title="편집">
+                            <Button aria-label="문서 편집" onClick={() => { setEditedContent(docContent); setIsEditing(true); }} variant="outline" size="sm" title="편집">
                               <Edit className="w-4 h-4" />
                             </Button>
                           )}
                           {docIsEditing && (
-                            <Button onClick={() => setIsEditing(false)} variant="outline" size="sm" title="미리보기">
+                            <Button onClick={() => setIsEditing(false)} variant="outline" size="sm" aria-label="편집 종료" title="미리보기">
                               <Eye className="w-4 h-4" />
                             </Button>
                           )}
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 px-3 py-2">
-                              <Download className="w-4 h-4 mr-2" />
-                              내보내기
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleDownload('md')}>
-                              <File className="w-4 h-4 mr-2" />
-                              Markdown (.md)
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDownload('txt')}>
-                              <File className="w-4 h-4 mr-2" />
-                              텍스트 (.txt)
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDownload('pdf')}>
-                              <File className="w-4 h-4 mr-2" />
-                              PDF / 인쇄
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDownload('docx')}>
-                              <File className="w-4 h-4 mr-2" />
-                              Word (.docx)
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDownload('xlsx')}>
-                              <File className="w-4 h-4 mr-2" />
-                              Excel (.xlsx)
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDownload('pptx')}>
-                              <Presentation className="w-4 h-4 mr-2" />
-                              PowerPoint (.pptx)
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
                         <Button
                           onClick={() => handleGenerateDoc(doc.key)}
                           disabled={isGenerating || isSingleGenerating}
@@ -1916,49 +1866,12 @@ export function PrdViewer() {
             {/* 문서 내용 */}
             {docHasContent ? (
               <>
-                {/* 플로팅 네비게이션 화살표 */}
-                <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-b-lg shadow-lg border border-slate-200 dark:border-slate-700 px-3 sm:px-4 py-2 mb-4 -mx-4">
-                  <Button
-                    onClick={handlePreviousDoc}
-                    disabled={flatIndex === 0}
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1 h-8 rounded-full flex-shrink-0"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    <span className="hidden sm:inline">이전</span>
-                  </Button>
-                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 px-1 sm:px-3">
-                    <span className="text-sm flex-shrink-0">
-                      {DOCUMENTS[flatIndex]?.icon}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 flex-shrink-0">
-                      {flatIndex + 1}/{DOCUMENTS.length}
-                    </span>
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
-                      {DOCUMENTS[flatIndex]?.title}
-                    </span>
-                  </div>
-                  <Button
-                    onClick={handleNextDoc}
-                    disabled={flatIndex === DOCUMENTS.length - 1 || (sequentialMode && isDocCompleted(activeDoc) === false && !!currentContent)}
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1 h-8 rounded-full flex-shrink-0"
-                  >
-                    <span className="hidden sm:inline">다음</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
-
-                {/* 상단 여백 (플로팅 버튼 공간 확보) */}
-                <div className="h-16"></div>
-
                 {isEditing ? (
                 <Card>
                   <CardContent className="py-4 sm:py-6">
                     <Textarea
-                      value={editedContent || docContent}
+                      value={editedContent}
+                      aria-label="기획 문서 내용 편집"
                       onChange={(e) => setEditedContent(e.target.value)}
                       className="min-h-[500px] font-mono text-sm"
                       placeholder="문서 내용을 입력하세요..."
@@ -2093,15 +2006,15 @@ export function PrdViewer() {
               ) : viewMode === 'preview' ? (
                 <Card>
                   <CardContent className="py-4 sm:py-6">
-                    <div className="document-preview max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-lg shadow-inner p-4 sm:p-8" style={{ fontFamily: "'NanumGothic', Arial, sans-serif" }}>
+                    <div className="document-preview max-w-4xl mx-auto text-foreground break-words py-2 sm:py-4">
                       <ReactMarkdown
                         // singleTilde:false → 물결 1개(~)는 일반 텍스트로 처리.
                         // 한 단락/표셀에 '단어~단어' 범위표현이 2회 이상이면(예: '기간 1~2주, 인원 5~10명')
                         // 그 사이가 취소선으로 오인되던 문제 방지. 의도된 ~~취소선~~(2개)은 그대로 유지.
                         remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
                         components={{
-                          h1: ({ children }) => <h1 className="text-3xl font-bold border-b-4 border-slate-300 dark:border-slate-600 pb-4 mb-8 mt-0 first:mt-0 text-slate-900 dark:text-white">{children}</h1>,
-                          h2: ({ children }) => <h2 className="text-2xl font-bold border-b-2 border-slate-300 dark:border-slate-600 pb-3 mb-6 mt-8 text-slate-900 dark:text-white">{children}</h2>,
+                          h1: ({ children }) => <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight border-b border-border pb-5 mb-7 mt-0 text-foreground">{children}</h1>,
+                          h2: ({ children }) => <h2 className="text-xl font-semibold tracking-tight mb-4 mt-8 text-foreground">{children}</h2>,
                           h3: ({ children }) => <h3 className="text-xl font-bold mb-4 mt-6 text-slate-900 dark:text-white">{children}</h3>,
                           h4: ({ children }) => <h4 className="text-lg font-bold mb-3 mt-5 text-slate-900 dark:text-white">{children}</h4>,
                           h5: ({ children }) => <h5 className="text-base font-bold mb-2 mt-4 text-slate-900 dark:text-white">{children}</h5>,
@@ -2111,7 +2024,7 @@ export function PrdViewer() {
                           ol: ({ children }) => <ol className="mb-6 ml-8 list-decimal space-y-2 marker:text-slate-700 dark:marker:text-slate-400">{children}</ol>,
                           li: ({ children }) => <li className="text-slate-900 dark:text-slate-100 leading-relaxed">{children}</li>,
                           table: ({ children }) => (
-                            <div className="my-6 overflow-hidden rounded-lg border border-slate-300 dark:border-slate-600">
+                            <div className="my-6 overflow-x-auto rounded-lg border border-border">
                               <table className="min-w-full">{children}</table>
                             </div>
                           ),

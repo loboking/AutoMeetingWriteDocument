@@ -48,12 +48,20 @@ export default function DocAssistant() {
   // 적용 후 "연관 문서도 갱신" 제안 (사용자 클릭 시 regenerateDocs). 휘발성.
   const [cascade, setCascade] = useState<{ from: DocType; targets: DocType[] } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // 진행 중 요청 취소용(ESC). textarea 포커스 시에만 취소 허용.
   const abortRef = useRef<AbortController | null>(null);
   // 패널 크기(px) — 사용자가 좌상단 핸들로 리사이즈. 기본값은 기존 크기.
   const [panelSize, setPanelSize] = useState<{ w: number; h: number }>({ w: 420, h: 620 });
   const resizingRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
+
+  useEffect(() => {
+    if (open) textareaRef.current?.focus();
+    else if (wasOpen.current) openButtonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   const meetingId = currentMeeting?.id ?? null;
   // 현재 회의의 대화 기록 (store에서 영속). 회의 바꾸면 자동으로 그 회의 것으로 전환.
@@ -265,19 +273,24 @@ export default function DocAssistant() {
       {/* 플로팅 버튼 */}
       {!open && (
         <button
+          ref={openButtonRef}
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-primary-foreground shadow-lg transition-all hover:scale-105 hover:shadow-xl"
           aria-label={`${ASSISTANT_NAME} 열기`}
         >
           <MessageSquarePlus className="h-5 w-5" />
-          <span className="text-sm font-medium">{ASSISTANT_NAME}</span>
+          <span className="hidden sm:inline text-sm font-medium">{ASSISTANT_NAME}</span>
         </button>
       )}
 
       {/* 채팅 패널 */}
       {open && (
         <div
-          className="fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] max-h-[calc(100vh-2.5rem)] flex-col rounded-2xl border border-border bg-background shadow-2xl"
+          role="dialog"
+          aria-label="문서 도우미"
+          aria-modal="false"
+          onKeyDown={(event) => { if (event.key === 'Escape' && !busy) { event.stopPropagation(); setOpen(false); } }}
+          className="fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] max-h-[calc(100svh-2.5rem)] flex-col rounded-2xl border border-border bg-background shadow-2xl"
           style={{ width: panelSize.w, height: panelSize.h }}
         >
           {/* 리사이즈 핸들(좌상단) — 좌↑로 끌면 커짐 */}
@@ -447,6 +460,7 @@ export default function DocAssistant() {
               <div className="flex items-end gap-2">
                 <textarea
                   ref={textareaRef}
+                  aria-label="문서 도우미에게 질문"
                   value={input}
                   onChange={(e) => { if (!busy) setInput(e.target.value); }}
                   onKeyDown={(e) => {
@@ -457,7 +471,7 @@ export default function DocAssistant() {
                       return;
                     }
                     if (busy) return; // 대기 중 다른 입력 무시
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       void send();
                     }

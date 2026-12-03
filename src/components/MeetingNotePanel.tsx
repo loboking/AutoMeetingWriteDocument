@@ -4,10 +4,12 @@ import { useState, useMemo, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
-  Mic, Plus, Trash2, Clock, Users, FileText, ArrowLeft, Sparkles,
-  CheckCircle2, Loader2, AlertCircle, ShieldCheck, AlertTriangle,
+  Mic, Trash2, Clock, Users, FileText, ArrowLeft, Sparkles,
+  CheckCircle2, Loader2, AlertCircle, ShieldCheck, AlertTriangle, Search, FileUp, ArrowUpRight, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import styles from '@/styles/workspace.module.css';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,10 +17,10 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DateFormat } from '@/components/DateFormat';
 import { formatTime } from '@/lib/timeUtils';
-import { cn } from '@/lib/utils';
 import { useMeetingStore } from '@/store/meetingStore';
 import { authedFetch } from '@/lib/authFetch';
 import MeetingRecorder from './MeetingRecorder';
+import type { TranscriptPayload } from './transcriptPayload';
 import type { MeetingNote, MeetingSummary, TranscriptSegment } from '@/types';
 
 // 회의록 모드(① 회의록 탭). Meeting(② 기획서)과 별개 엔티티 — 가벼운 산출.
@@ -63,14 +65,6 @@ const inlineMarkdownComponents = {
   strong: ({ children }: { children?: React.ReactNode }) => <strong className="font-semibold">{children}</strong>,
   em: ({ children }: { children?: React.ReactNode }) => <em>{children}</em>,
   code: ({ children }: { children?: React.ReactNode }) => <code className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[0.85em] font-mono">{children}</code>,
-} as const;
-
-// (3) 카드 미리보기 overview용 — p를 line-clamp-2로. 카드 시각 목적(2줄 잘림) 보존.
-const cardPreviewMarkdownComponents = {
-  ...inlineMarkdownComponents,
-  p: ({ children }: { children?: React.ReactNode }) => <p className="line-clamp-2">{children}</p>,
-  ul: ({ children }: { children?: React.ReactNode }) => <ul className="line-clamp-2">{children}</ul>,
-  ol: ({ children }: { children?: React.ReactNode }) => <ol className="line-clamp-2">{children}</ol>,
 } as const;
 
 // 브라우저 UUID(store generateId와 동일 패턴).
@@ -132,12 +126,21 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
     }
   }, [meetingNotes, selectedIds]);
 
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [initialInput, setInitialInput] = useState<'voice' | 'file' | 'text'>('voice');
+  const [inputBusy, setInputBusy] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const startNote = (method: 'voice' | 'file' | 'text') => { setInitialInput(method); setSummarizeError(''); setView('new'); };
   const sortedNotes = useMemo(
     () => [...meetingNotes].sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     ),
     [meetingNotes]
   );
+
+  const visibleNotes = sortedNotes.filter(note => `${note.title} ${note.summary?.overview ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  if (sort === 'oldest') visibleNotes.reverse();
 
   const selectedNote = selectedId
     ? meetingNotes.find((n) => n.id === selectedId) ?? null
@@ -161,12 +164,7 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
 
   // 전사 결과 → /api/summarize → createMeetingNote → 리스트 복귀.
   // 텍스트 모드는 STT 건너뛰고 transcript 바로 요약.
-  const handleTranscriptReady = async (payload: {
-    text: string;
-    segments?: TranscriptSegment[];
-    duration?: number;
-    audioUrl?: string;
-  }) => {
+  const handleTranscriptReady = async (payload: TranscriptPayload) => {
     if (!payload.text.trim()) {
       setSummarizeError('전사 결과가 비어있습니다.');
       return;
@@ -194,12 +192,12 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
         summary: body.summary,
         audioUrl: payload.audioUrl,
         duration: payload.duration,
-        source: payload.audioUrl ? 'recording' : (payload.segments && payload.segments.length > 0 ? 'file' : 'text'),
+        source: payload.source ?? (payload.audioUrl ? 'recording' : 'text'),
       });
       setView('list');
     } catch (e) {
       console.error('[MeetingNotePanel] 요약 실패:', e);
-      setSummarizeError(e instanceof Error ? e.message : '요약에 실패했습니다.');
+      setSummarizeError('회의록을 요약하지 못했어요. 입력 내용은 그대로 남아 있으니 잠시 후 다시 시도해 주세요.');
     } finally {
       setSummarizing(false);
     }
@@ -207,16 +205,15 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('이 회의록을 삭제하시겠습니까?')) {
-      deleteMeetingNote(id);
-      if (selectedId === id) {
-        setSelectedId(null);
-        setView('list');
-      }
-      // 다중 선택에서도 제거
-      setSelectedIds((prev) => prev.filter((x) => x !== id));
-    }
+    setDeleteTarget(id);
   };
+  const deleteDialog = <ConfirmDeleteDialog name={meetingNotes.find(note => note.id === deleteTarget)?.title ?? null} onCancel={() => setDeleteTarget(null)} onConfirm={() => {
+    if (!deleteTarget) return;
+    deleteMeetingNote(deleteTarget);
+    if (selectedId === deleteTarget) { setSelectedId(null); setView('list'); }
+    setSelectedIds(ids => ids.filter(id => id !== deleteTarget));
+    setDeleteTarget(null);
+  }} />;
 
   const openDetail = (note: MeetingNote) => {
     setSelectedId(note.id);
@@ -284,12 +281,14 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
   // === 새 회의록 입력 뷰 ===
   if (view === 'new') {
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={() => setView('list')} className="gap-1.5">
+      <div className={styles.inputPanel}>
+        <div className={styles.inputHeading}>
+          <Button variant="ghost" size="sm" onClick={() => setView('list')} disabled={inputBusy || summarizing} className="gap-1.5">
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            목록으로
+            회의록으로 돌아가기
           </Button>
+          <h1>새 회의록</h1>
+          <p>회의를 기록하면 핵심 내용, 결정 사항, 다음 할 일을 정리해 드려요.</p>
         </div>
 
         {summarizeError && (
@@ -299,7 +298,7 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
           </Alert>
         )}
 
-        {summarizing ? (
+        {summarizing && (
           <Card>
             <CardContent className="py-12 text-center space-y-3">
               <Loader2 className="w-8 h-8 mx-auto animate-spin text-blue-500" aria-hidden="true" />
@@ -309,9 +308,10 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
               <p className="text-xs text-slate-500">AI가 전사 내용을 분석해 요약·핵심사항·결정사항을 추출합니다.</p>
             </CardContent>
           </Card>
-        ) : (
-          <MeetingRecorder mode="note" onTranscriptReady={handleTranscriptReady} />
         )}
+        <div hidden={summarizing}>
+          <MeetingRecorder mode="note" initialInput={initialInput} onBusyChange={setInputBusy} onTranscriptReady={handleTranscriptReady} />
+        </div>
       </div>
     );
   }
@@ -319,30 +319,36 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
   // === 상세 뷰 ===
   if (view === 'detail' && selectedNote) {
     return (
+      <>
       <NoteDetail
         key={selectedNote.id}
         note={selectedNote}
         onBack={() => { setSelectedId(null); setView('list'); }}
         onDelete={(e) => handleDelete(selectedNote.id, e)}
       />
+      {deleteDialog}
+      </>
     );
   }
 
   // === 리스트 뷰 ===
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-bold flex items-center gap-2">
-            <Mic className="w-5 h-5" aria-hidden="true" />
-            회의록
-          </h3>
-          <p className="text-sm text-slate-500">총 {sortedNotes.length}개</p>
+    <section aria-labelledby="notes-title">
+      <div className={styles.pageHeading}>
+        <div><p className={styles.eyebrow}>MEETING NOTES</p><h1 id="notes-title">대화의 기록, 다음 일의 시작.</h1><p>회의를 기록하고, 중요한 결정을 놓치지 마세요.</p></div>
+      </div>
+      <section className={styles.quickStart} aria-labelledby="quick-start-title">
+        <div className={styles.quickStartHeading}><h2 id="quick-start-title">새 회의록 시작하기</h2><p>지금 편한 방식으로 기록하세요.</p></div>
+        <div className={styles.quickStartGrid}>
+          <button onClick={() => startNote('voice')}><Mic size={21} aria-hidden="true" /><span><strong>바로 녹음</strong><small>회의 중이라면 마이크로</small></span><ArrowUpRight size={17} aria-hidden="true" /></button>
+          <button onClick={() => startNote('file')}><FileUp size={21} aria-hidden="true" /><span><strong>파일 업로드</strong><small>녹음 파일이나 문서로</small></span><ArrowUpRight size={17} aria-hidden="true" /></button>
+          <button onClick={() => startNote('text')}><FileText size={21} aria-hidden="true" /><span><strong>텍스트 입력</strong><small>작성해 둔 메모로</small></span><ArrowUpRight size={17} aria-hidden="true" /></button>
         </div>
-        <Button onClick={() => { setSummarizeError(''); setView('new'); }} className="gap-1.5">
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          새 회의록
-        </Button>
+      </section>
+      <div className={styles.sectionHeading}><h2>모아둔 회의록</h2><span>{sortedNotes.length}</span></div>
+      <div className={styles.listToolbar}>
+        <div className={styles.search}><Search size={17} aria-hidden="true" /><Input value={query} onChange={e => setQuery(e.target.value)} placeholder="제목이나 내용으로 검색" aria-label="회의록 검색" /></div>
+        <select value={sort} onChange={e => setSort(e.target.value)} aria-label="회의록 정렬"><option value="newest">최신순</option><option value="oldest">오래된순</option></select>
       </div>
 
       {/* 합성 에러 */}
@@ -364,23 +370,17 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               AI가 {selectedIds.length}개 회의록을 합성해 PRD를 생성하는 중...
             </p>
-            <p className="text-xs text-slate-500">완료되면 기획서 탭으로 이동합니다.</p>
+            <p className="text-xs text-slate-500">생성이 시작되면 기획서 탭에서 진행 상황을 확인할 수 있어요.</p>
           </CardContent>
         </Card>
       )}
 
       {sortedNotes.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-slate-500">
-            <Mic className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
-            <p className="font-medium text-slate-700 dark:text-slate-300">회의록을 녹음하거나 업로드해 시작하세요</p>
-            <p className="text-sm mt-2">
-              회의록은 화자별 전사와 요약을 자기완결적으로 저장합니다.
-              <br />
-              회의록을 여러 개 만든 뒤 선택해 하나의 기획서로 합성할 수 있습니다.
-            </p>
-          </CardContent>
-        </Card>
+        <div className={styles.emptyLibrary}>
+          <FileText size={34} strokeWidth={1.4} aria-hidden="true" />
+          <h2>첫 회의록을 기다리고 있어요</h2>
+          <p>위에서 기록 방식을 선택해 시작하세요.<br />회의록을 모으면 하나의 기획서로 연결할 수 있어요.</p>
+        </div>
       ) : (
         <>
           {/* B안: 합성 완료 녹색 카드 — 자동 탭 전환 대신 명시적 이동 유도.
@@ -419,116 +419,44 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
             </Alert>
           )}
 
-          {/* 다중 선택 합성 바 — 1개 이상 선택 시 sticky 노출.
-              서연 P0 2-1: "기획서 만들기 모드" 명시 — 카드 클릭(상세) vs 체크(합성 선택) 헷갈림 방지.
-              선택 강조 톤(border-blue-500/bg-blue-50)은 NoteAccumulator 기존 패턴 이식(신규 톤 X). */}
-          {selectedIds.length > 0 && synthState !== 'synthesizing' && (
-            <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border border-blue-200 dark:border-blue-900 rounded-lg p-3 space-y-3 shadow-sm">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="text-sm flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
-                  <span className="font-medium">기획서 만들기 모드</span>
-                  <span className="text-slate-500">· {selectedIds.length}개 선택 · 약 {estimatedTokens.toLocaleString()}자</span>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" onClick={resetSelection}>선택 해제</Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSynthesize}
-                    disabled={!canSynth}
-                    className="gap-1.5"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    선택 {selectedIds.length}개로 PRD 합성
-                  </Button>
-                </div>
-              </div>
-              <Input
-                type="text"
-                placeholder="합성 프로젝트 제목 (선택)"
-                value={projectTitle}
-                onChange={(e) => setProjectTitle(e.target.value)}
-                className="h-9"
-                aria-label="합성 프로젝트 제목"
-              />
+          {query && <p className={styles.resultCount} role="status">검색 결과 {visibleNotes.length}개</p>}
+          {visibleNotes.length === 0 ? <div className={styles.emptyLibrary}><Search size={28} aria-hidden="true" /><h2>검색 결과가 없어요</h2><p>다른 검색어를 입력하거나 전체 회의록을 확인하세요.</p><Button variant="outline" onClick={() => setQuery('')}>검색 초기화</Button></div> : (
+            <div className={styles.noteList}>
+              {visibleNotes.map(note => {
+                const speakers = speakerCount(note.transcriptSegments);
+                return <article key={note.id} className={styles.noteRow} data-selected={selectedIds.includes(note.id)}>
+                  <label className={styles.noteCheckbox}><input type="checkbox" checked={selectedIds.includes(note.id)} onChange={() => toggleSelect(note.id)} aria-label={`${note.title} 기획서 만들기에 선택`} /></label>
+                  <div className={styles.noteOpen}>
+                    <h3><button className="text-left hover:text-primary" onClick={() => openDetail(note)}>{note.title || '제목 없음'}</button></h3>
+                    <div className={styles.noteMeta}>
+                      <span><Clock size={12} aria-hidden="true" /><DateFormat date={note.createdAt} format="date" /></span>
+                      {speakers > 0 && <span><Users size={12} aria-hidden="true" />{speakers}명</span>}
+                      {!!note.duration && <span>{formatTime(note.duration)}</span>}
+                      <span>{note.source === 'recording' ? '녹음' : note.source === 'file' ? '파일' : '텍스트'}</span>
+                    </div>
+                    {note.summary?.overview && <p>{note.summary.overview.replace(/[#*_`]/g, '')}</p>}
+                  </div>
+                  <div className={styles.rowActions}>
+                    <Button variant="ghost" size="icon" onClick={() => openDetail(note)} aria-label={`${note.title} 회의록 열기`}><ArrowUpRight size={17} aria-hidden="true" /></Button>
+                    <Button variant="ghost" size="icon" onClick={e => handleDelete(note.id, e)} aria-label={`${note.title} 회의록 삭제`}><Trash2 size={16} aria-hidden="true" /></Button>
+                  </div>
+                </article>;
+              })}
             </div>
           )}
-
-          <div className="space-y-3 max-h-[520px] overflow-y-auto">
-            {sortedNotes.map((note) => {
-              const speakers = speakerCount(note.transcriptSegments);
-              const checked = selectedIds.includes(note.id);
-              return (
-                <Card
-                  key={note.id}
-                  className={cn(
-                    'transition-all hover:shadow-md cursor-pointer',
-                    checked && 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
-                  )}
-                  onClick={() => openDetail(note)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        {/* 체크박스 — 클릭 버블링 분리(카드 클릭=상세, 체크박스=선택 토글) */}
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleSelect(note.id)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="mt-1 w-4 h-4 accent-blue-500 flex-shrink-0"
-                          aria-label={`${note.title} 합성 선택`}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium truncate">{note.title || '제목 없음'}</h4>
-                          <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 flex-wrap">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" aria-hidden="true" />
-                              <DateFormat date={note.createdAt} format="date" />
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Users className="w-3 h-3" aria-hidden="true" />
-                              {speakers}명
-                            </span>
-                            {typeof note.duration === 'number' && note.duration > 0 && (
-                              <span>{formatTime(note.duration)}</span>
-                            )}
-                            {note.source && (
-                              <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4">
-                                {note.source === 'recording' ? '녹음' : note.source === 'file' ? '업로드' : '텍스트'}
-                              </Badge>
-                            )}
-                          </div>
-                          {/* 서연 P0 2-2: 요약은 한 단계 진하게(font-medium text-slate-700), 메타는 보조화 위에 이미 적용(text-xs). */}
-                          {/* ReactMarkdown — GLM summary가 마크다운(#/-/**)을 포함하면 생 문법이 보이는 문제 방지.
-                              카드 시각 목적(line-clamp-2)은 cardPreviewMarkdownComponents의 p 매핑으로 보존. */}
-                          {note.summary?.overview && (
-                            <div className="text-sm font-medium text-slate-700 dark:text-slate-300 mt-2">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]} components={cardPreviewMarkdownComponents}>
-                                {note.summary.overview}
-                              </ReactMarkdown>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => handleDelete(note.id, e)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
-                        aria-label="회의록 삭제"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+          {selectedIds.length > 0 && synthState !== 'synthesizing' && (
+            <section className={styles.selectionBar} aria-label="선택한 회의록으로 기획서 만들기">
+              <div className={styles.selectionTop}>
+                <div><Sparkles size={16} aria-hidden="true" /><strong>{selectedIds.length}개 선택</strong><span className="text-muted-foreground">약 {estimatedTokens.toLocaleString()}자</span></div>
+                <div><Button variant="ghost" onClick={resetSelection} aria-label="회의록 선택 해제"><X size={15} aria-hidden="true" />선택 해제</Button><Button onClick={handleSynthesize} disabled={!canSynth}>기획서 만들기 <ArrowUpRight size={15} aria-hidden="true" /></Button></div>
+              </div>
+              <Input placeholder="프로젝트 제목 (선택)" value={projectTitle} onChange={e => setProjectTitle(e.target.value)} aria-label="통합 프로젝트 제목" />
+            </section>
+          )}
         </>
       )}
-    </div>
+      {deleteDialog}
+    </section>
   );
 }
 
@@ -648,7 +576,7 @@ function NoteDetail({ note, onBack, onDelete }: NoteDetailProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           목록으로

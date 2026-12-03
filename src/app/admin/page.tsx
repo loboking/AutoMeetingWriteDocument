@@ -1,11 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect, useCallback } from 'react';
 import { authedFetch } from '@/lib/authFetch';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Loader2, Users, CreditCard, LayoutDashboard, ShieldAlert, RefreshCw, ChevronLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { DOCUMENTS, docTypeToField } from '@/lib/documentUtils';
@@ -22,21 +24,21 @@ export default function AdminPage() {
 
   return (
     <PageContainer width="default" className="py-6 sm:py-8">
-      <header className="mb-6 flex items-center gap-2">
+      <header className="mb-6 flex flex-wrap items-center gap-2">
         <ShieldAlert className="h-5 w-5 text-primary" />
-        <h1 className="text-xl font-bold">관리자</h1>
+        <h1 className="text-xl font-bold">관리자</h1><Link href="/" className="ml-auto mr-24 flex min-h-11 items-center text-sm text-primary">워크스페이스로</Link>
       </header>
 
       {denied ? (
         <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">
-          관리자 권한이 없습니다. (화이트리스트에 등록된 계정으로 로그인하세요)
+          관리자 권한이 없습니다. 관리자 계정으로 로그인해 주세요.
         </CardContent></Card>
       ) : (
         <>
           <div className="mb-4 flex gap-1 border-b border-border text-sm">
             {([['dashboard','대시보드',LayoutDashboard],['users','사용자',Users],['payments','결제',CreditCard]] as const).map(([k,label,Icon]) => (
-              <button key={k} onClick={() => setTab(k)}
-                className={`flex items-center gap-1.5 px-3 py-2 font-medium ${tab===k?'border-b-2 border-primary text-foreground':'text-muted-foreground'}`}>
+              <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
+                className={`flex items-center gap-1.5 px-3 py-3 font-medium ${tab===k?'border-b-2 border-primary text-foreground':'text-muted-foreground'}`}>
                 <Icon className="h-4 w-4" /> {label}
               </button>
             ))}
@@ -138,8 +140,8 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이메일 검색"
-          className="flex-1 rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이메일 검색" aria-label="사용자 이메일 검색"
+          className="min-w-0 min-h-11 flex-1 rounded-lg border border-border bg-background px-3 py-1.5 text-sm outline-none focus:border-primary" />
         <RefreshBtn onClick={reload} />
       </div>
       {loading ? <Spinner /> : error ? <ErrBox msg={error} onRetry={reload} /> : (
@@ -157,9 +159,9 @@ function UsersTab({ onDenied }: { onDenied: () => void }) {
             </thead>
             <tbody>
               {(data?.users ?? []).map((u) => (
-                <tr key={u.id} onClick={() => setSelected({ id: u.id, email: u.email })}
+                <tr key={u.id}
                   className="cursor-pointer border-t border-border hover:bg-muted/40">
-                  <td className="p-2 text-primary underline-offset-2 hover:underline">{u.email}</td>
+                  <td className="p-2 text-primary underline-offset-2 hover:underline"><button className="min-h-10 text-left" onClick={() => setSelected({ id: u.id, email: u.email })}>{u.email}</button></td>
                   <td className="p-2"><PlanBadge plan={u.plan} subStatus={u.subStatus} granted={u.granted} /></td>
                   <td className="p-2 text-right">{u.meetingCount}</td>
                   <td className="p-2">{date(u.createdAt)}</td>
@@ -222,19 +224,16 @@ function UserDetail({ userId, email, onClose, onDenied, onReload }: { userId: st
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="max-h-[85vh] w-[min(720px,100%)] overflow-y-auto rounded-2xl bg-background p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{email}</h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">✕</button>
-        </div>
-        {loading ? <Spinner /> : error ? <ErrBox msg={error} onRetry={() => {}} /> : data ? (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="sm:max-w-[720px] p-5">
+        <DialogTitle className="pr-8 break-all">{email}</DialogTitle>
+        {loading ? <Spinner /> : error ? <ErrBox msg={error} onRetry={reload} /> : data ? (
           meetingId ? (
             <MeetingViewer meetingId={meetingId} onBack={() => setMeetingId(null)} onDenied={onDenied} />
           ) : (
             <div className="space-y-4 text-sm">
               {/* 요금 상태 + 관리 액션 */}
-              <div className="flex items-center justify-between rounded-lg border border-border p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-2.5">
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">요금상태:</span>
                   <PlanBadge plan={data.subscription?.plan ?? 'free'} subStatus={data.subscription?.status ?? null} granted={granted} />
@@ -281,8 +280,8 @@ function UserDetail({ userId, email, onClose, onDenied, onReload }: { userId: st
             </div>
           )
         ) : null}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -301,11 +300,11 @@ interface MeetingData {
 
 // 회의 문서 뷰어 — 14종 문서 + 요약 + 전사록 + 원본 JSON. 테스트 단계라 전부 표시.
 function MeetingViewer({ meetingId, onBack, onDenied }: { meetingId: string; onBack: () => void; onDenied: () => void }) {
-  const { data, loading, error } = useAdminFetch<MeetingData>(`/api/admin/meetings/${meetingId}`, onDenied);
+  const { data, loading, error, reload } = useAdminFetch<MeetingData>(`/api/admin/meetings/${meetingId}`, onDenied);
   const [view, setView] = useState<string>('summary'); // summary | transcript | <docType> | raw
 
   if (loading) return <Spinner />;
-  if (error) return <ErrBox msg={error} onRetry={() => {}} />;
+  if (error) return <ErrBox msg={error} onRetry={reload} />;
   if (!data) return null;
   const d = data.data || {};
 
@@ -370,7 +369,7 @@ function MeetingViewer({ meetingId, onBack, onDenied }: { meetingId: string; onB
 }
 
 const TabBtn = ({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`rounded px-2 py-1 ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'}`}>{children}</button>
+  <button onClick={onClick} aria-pressed={active} className={`rounded min-h-10 px-3 py-2 ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'}`}>{children}</button>
 );
 
 interface PaymentRow { email: string; paymentId: string; plan: string; amount: number; status: string; createdAt: string; }
@@ -381,11 +380,11 @@ function PaymentsTab({ onDenied }: { onDenied: () => void }) {
     `/api/admin/payments${filter ? `?status=${filter}` : ''}`, onDenied);
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {['', 'paid', 'failed', 'canceled'].map((f) => (
-          <button key={f} onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-xs ${filter===f?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground'}`}>
-            {f === '' ? '전체' : f}
+          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
+            className={`rounded-full min-h-10 px-3 py-2 text-xs ${filter===f?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground'}`}>
+            {f === '' ? '전체' : f === 'paid' ? '결제 완료' : f === 'failed' ? '실패' : '취소'}
           </button>
         ))}
         <div className="flex-1" /><RefreshBtn onClick={reload} />
