@@ -1,5 +1,5 @@
 {
-  "seconds": 146.329,
+  "seconds": 238.979,
   "reports": [
     {
       "changeId": "v1vg87",
@@ -14,7 +14,8 @@
         "wireframe",
         "wbs",
         "test-case",
-        "database"
+        "database",
+        "prd"
       ]
     },
     {
@@ -30,25 +31,372 @@
         "storyboard",
         "wireframe",
         "wbs",
+        "test-case",
+        "deployment",
         "database",
-        "prd",
-        "test-case"
+        "prd"
       ]
+    }
+  ],
+  "calls": [
+    {
+      "docType": "feature-list",
+      "sweepOnly": false,
+      "mode": "edit",
+      "checkTerms": [
+        "저녁 8시",
+        "20:00"
+      ],
+      "topicTerms": [
+        "기본 시간",
+        "사용자가 직접 시간을 선택하는 범위와 방식"
+      ],
+      "reply": "기본 기록 알림 시각을 21:00로 확정하고, 사용자가 설정에서 변경할 수 있도록 반영했습니다. 베타 사용자 피드백에 따른 변경 이유도 함께 기록했습니다."
+    },
+    {
+      "docType": "prd",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "PRD: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "user-story",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "시나리오 정의서: 2곳을 고쳤어요."
+    },
+    {
+      "docType": "screen-list",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "화면목록: 2곳을 고쳤어요."
+    },
+    {
+      "docType": "ia",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "IA: 3곳을 고쳤어요."
+    },
+    {
+      "docType": "api-spec",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "API명세: 4곳을 고쳤어요. (옛 표현이 남은 3곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "flowchart",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "플로우차트: 4곳을 고쳤어요."
+    },
+    {
+      "docType": "storyboard",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "스토리보드: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "wireframe",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "와이어프레임: 4곳을 고쳤어요."
+    },
+    {
+      "docType": "wbs",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "WBS: 1곳을 고쳤어요."
+    },
+    {
+      "docType": "test-case",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "테스트케이스: 4곳을 고쳤어요."
+    },
+    {
+      "docType": "deployment",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "배포가이드: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "database",
+      "sweepOnly": false,
+      "mode": "edit",
+      "checkTerms": [
+        "저녁 8시",
+        "20:00"
+      ],
+      "topicTerms": [
+        "기본 시간",
+        "기록 알림",
+        "reminder_local_time"
+      ],
+      "reply": "기본 기록 알림 시각을 저녁 9시로 바꾸고, 사용자가 설정에서 변경할 수 있도록 관련 설명을 반영했습니다. 베타 사용자 피드백도 변경 근거로 추가했습니다."
+    },
+    {
+      "docType": "prd",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "PRD: 1곳을 고쳤어요."
+    },
+    {
+      "docType": "user-story",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "시나리오 정의서: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "screen-list",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "화면목록: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "ia",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "IA: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "api-spec",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "API명세: 바꿀 곳이 없었어요. (옛 표현이 남은 3곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "flowchart",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "플로우차트: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "storyboard",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "스토리보드: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "wireframe",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "와이어프레임: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "wbs",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "WBS: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "test-case",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "테스트케이스: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "deployment",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "배포가이드: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "api-spec",
+      "sweepOnly": false,
+      "mode": "edit",
+      "checkTerms": [
+        "로그인 제공자는 미확정입니다",
+        "게스트 시작",
+        "게스트 지원 여부",
+        "guestSessionId"
+      ],
+      "topicTerms": [
+        "로그인 제공자",
+        "게스트 시작",
+        "계정 연결·병합"
+      ],
+      "reply": "1차 로그인 범위를 이메일·Google로 확정하고 Apple 로그인은 iOS 출시 심사 시 추가하도록 반영합니다. 게스트 시작은 8주 일정 내 인증 테스트 범위를 줄이기 위해 제외하고, 관련 설명과 미정 항목을 함께 정리합니다. 같은 변경이 필요한 2곳을 문서 전체에서 더 찾아 고쳤어요. (옛 표현이 남은 6곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "prd",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "PRD: 바꿀 곳이 없었어요."
+    },
+    {
+      "docType": "user-story",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "시나리오 정의서: 6곳을 고쳤어요. (옛 표현이 남은 4곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "feature-list",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "기능목록: 9곳을 고쳤어요. (옛 표현이 남은 4곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "screen-list",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "화면목록: 12곳을 고쳤어요. (옛 표현이 남은 5곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "ia",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "IA: 15곳을 고쳤어요. (옛 표현이 남은 2곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "flowchart",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "플로우차트: 23곳을 고쳤어요. (옛 표현이 남은 8곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "storyboard",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "스토리보드: 9곳을 고쳤어요. (옛 표현이 남은 8곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "wireframe",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "와이어프레임: 4곳을 고쳤어요. (옛 표현이 남은 2곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "wbs",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "WBS: 5곳을 고쳤어요. (옛 표현이 남은 2곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "test-case",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "테스트케이스: 4곳을 고쳤어요. (옛 표현이 남은 1곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "deployment",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "배포가이드: 2곳을 고쳤어요."
+    },
+    {
+      "docType": "database",
+      "sweepOnly": false,
+      "mode": "edit",
+      "checkTerms": [
+        "로그인 제공자는 미확정입니다",
+        "게스트 시작",
+        "게스트 지원 여부",
+        "guestSessionId",
+        "게스트 계정",
+        "provider IN ('apple', 'google', 'email', 'guest')",
+        "Apple·Google·이메일·게스트"
+      ],
+      "topicTerms": [
+        "로그인 제공자",
+        "로그인 방식",
+        "게스트 계정"
+      ],
+      "reply": "인증 범위를 1차 이메일·Google 로그인으로 확정하고, Apple 로그인은 iOS 출시 심사 시 2차 추가, 게스트 시작은 제외하는 내용으로 관련 설계·DDL·확인 항목을 맞춥니다. 게스트 제외 사유인 8주 일정 내 인증 테스트 범위 축소도 반영합니다. 같은 변경이 필요한 1곳을 문서 전체에서 더 찾아 고쳤어요. (옛 표현이 남은 5곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "prd",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "PRD: 3곳을 고쳤어요. (옛 표현이 남은 3곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "user-story",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "시나리오 정의서: 2곳을 고쳤어요. (옛 표현이 남은 4곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "feature-list",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "기능목록: 2곳을 고쳤어요. (옛 표현이 남은 4곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "screen-list",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "화면목록: 2곳을 고쳤어요. (옛 표현이 남은 6곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "ia",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "IA: 바꿀 곳이 없었어요. (옛 표현이 남은 2곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "flowchart",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "플로우차트: 2곳을 고쳤어요. (옛 표현이 남은 9곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "storyboard",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "스토리보드: 3곳을 고쳤어요. (옛 표현이 남은 8곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "wireframe",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "와이어프레임: 바꿀 곳이 없었어요. (옛 표현이 남은 2곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "wbs",
+      "sweepOnly": true,
+      "mode": "edit",
+      "reply": "WBS: 2곳을 고쳤어요. (옛 표현이 남은 3곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "test-case",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "테스트케이스: 바꿀 곳이 없었어요. (옛 표현이 남은 1곳은 이번 변경과 무관하다고 판단해 그대로 뒀어요. 아래 목록에서 확인하세요)"
+    },
+    {
+      "docType": "deployment",
+      "sweepOnly": true,
+      "mode": "chat",
+      "reply": "배포가이드: 바꿀 곳이 없었어요."
     }
   ],
   "log": [
     "2026-12-10 기본 알림 시각 변경 → 기능목록 수정 중",
+    "2026-12-10 기본 알림 시각 변경 → PRD 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → 시나리오 정의서 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → 화면목록 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → IA 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → API명세 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → 플로우차트 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 스토리보드 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → 와이어프레임 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → WBS 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → 테스트케이스 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 배포가이드 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → DB설계 수정 중",
+    "2026-12-10 기본 알림 시각 변경 → PRD 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 시나리오 정의서 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 화면목록 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → IA 관련된 곳 고치는 중",
     "2026-12-10 기본 알림 시각 변경 → API명세 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 플로우차트 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 스토리보드 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 와이어프레임 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → WBS 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 테스트케이스 관련된 곳 고치는 중",
+    "2026-12-10 기본 알림 시각 변경 → 배포가이드 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → API명세 수정 중",
+    "2026-12-12 로그인 방식 확정 → PRD 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 시나리오 정의서 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 기능목록 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 화면목록 관련된 곳 고치는 중",
@@ -57,6 +405,8 @@
     "2026-12-12 로그인 방식 확정 → 스토리보드 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 와이어프레임 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → WBS 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 테스트케이스 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 배포가이드 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → DB설계 수정 중",
     "2026-12-12 로그인 방식 확정 → PRD 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 시나리오 정의서 관련된 곳 고치는 중",
@@ -67,378 +417,533 @@
     "2026-12-12 로그인 방식 확정 → 스토리보드 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → 와이어프레임 관련된 곳 고치는 중",
     "2026-12-12 로그인 방식 확정 → WBS 관련된 곳 고치는 중",
-    "2026-12-12 로그인 방식 확정 → 테스트케이스 관련된 곳 고치는 중"
+    "2026-12-12 로그인 방식 확정 → 테스트케이스 관련된 곳 고치는 중",
+    "2026-12-12 로그인 방식 확정 → 배포가이드 관련된 곳 고치는 중"
   ],
   "usageLog": [
     {
       "op": "edit-patch",
       "docType": "feature-list",
-      "inputTokens": 15600,
-      "outputTokens": 272,
-      "cachedInputTokens": 15597
+      "inputTokens": 15741,
+      "outputTokens": 424,
+      "cachedInputTokens": 15738
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 2608,
+      "outputTokens": 124,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 1539,
+      "outputTokens": 77,
+      "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "user-story",
-      "inputTokens": 643,
-      "outputTokens": 206,
+      "inputTokens": 1642,
+      "outputTokens": 285,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "screen-list",
-      "inputTokens": 624,
-      "outputTokens": 198,
+      "inputTokens": 2087,
+      "outputTokens": 269,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "ia",
-      "inputTokens": 613,
-      "outputTokens": 169,
+      "inputTokens": 2652,
+      "outputTokens": 261,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "api-spec",
-      "inputTokens": 738,
-      "outputTokens": 217,
+      "inputTokens": 3329,
+      "outputTokens": 330,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "api-spec",
-      "inputTokens": 641,
+      "inputTokens": 799,
+      "outputTokens": 56,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 4364,
+      "outputTokens": 279,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 2099,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 2243,
+      "outputTokens": 544,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 3196,
+      "outputTokens": 75,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 2075,
+      "outputTokens": 230,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "deployment",
+      "inputTokens": 3475,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 21465,
+      "outputTokens": 429,
+      "cachedInputTokens": 21462
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 2829,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 1926,
+      "outputTokens": 395,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 2321,
+      "outputTokens": 231,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 2504,
+      "outputTokens": 129,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 3260,
+      "outputTokens": 163,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 3611,
+      "outputTokens": 110,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 1012,
+      "outputTokens": 38,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 4957,
+      "outputTokens": 341,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 2537,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 2716,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 3962,
+      "outputTokens": 148,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 2928,
+      "outputTokens": 238,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "deployment",
+      "inputTokens": 3685,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 22630,
+      "outputTokens": 1317,
+      "cachedInputTokens": 1041
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 4097,
+      "outputTokens": 552,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "api-spec",
+      "inputTokens": 1914,
+      "outputTokens": 159,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 2589,
+      "outputTokens": 7,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 2549,
+      "outputTokens": 435,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1905,
+      "outputTokens": 156,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 3647,
+      "outputTokens": 627,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1939,
+      "outputTokens": 81,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 3094,
+      "outputTokens": 914,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 1929,
+      "outputTokens": 53,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 3520,
+      "outputTokens": 916,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1799,
+      "outputTokens": 48,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 5249,
+      "outputTokens": 1739,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 2299,
+      "outputTokens": 370,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 3124,
+      "outputTokens": 978,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 2322,
+      "outputTokens": 151,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 3176,
+      "outputTokens": 415,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wireframe",
+      "inputTokens": 1797,
+      "outputTokens": 51,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 4231,
+      "outputTokens": 286,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "wbs",
+      "inputTokens": 1850,
+      "outputTokens": 68,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 2934,
+      "outputTokens": 369,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "test-case",
+      "inputTokens": 1746,
+      "outputTokens": 54,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "deployment",
+      "inputTokens": 4450,
+      "outputTokens": 257,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 21497,
+      "outputTokens": 815,
+      "cachedInputTokens": 1041
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 2990,
+      "outputTokens": 575,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "database",
+      "inputTokens": 1578,
+      "outputTokens": 127,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 2224,
+      "outputTokens": 737,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "prd",
+      "inputTokens": 1757,
+      "outputTokens": 79,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 2259,
+      "outputTokens": 281,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "user-story",
+      "inputTokens": 1557,
+      "outputTokens": 229,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 3287,
+      "outputTokens": 362,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "feature-list",
+      "inputTokens": 1577,
+      "outputTokens": 62,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 2591,
+      "outputTokens": 443,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "screen-list",
+      "inputTokens": 1603,
+      "outputTokens": 69,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 2995,
+      "outputTokens": 107,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "ia",
+      "inputTokens": 1437,
       "outputTokens": 72,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "flowchart",
-      "inputTokens": 785,
-      "outputTokens": 525,
+      "inputTokens": 4641,
+      "outputTokens": 489,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "flowchart",
+      "inputTokens": 1986,
+      "outputTokens": 203,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 3035,
+      "outputTokens": 465,
+      "cachedInputTokens": 0
+    },
+    {
+      "op": "edit-patch",
+      "docType": "storyboard",
+      "inputTokens": 1960,
+      "outputTokens": 162,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "wireframe",
-      "inputTokens": 619,
-      "outputTokens": 150,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wbs",
-      "inputTokens": 572,
-      "outputTokens": 92,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "test-case",
-      "inputTokens": 644,
-      "outputTokens": 210,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "database",
-      "inputTokens": 21324,
-      "outputTokens": 323,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "api-spec",
-      "inputTokens": 829,
-      "outputTokens": 48,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "api-spec",
-      "inputTokens": 857,
-      "outputTokens": 61,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "api-spec",
-      "inputTokens": 22481,
-      "outputTokens": 1176,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "api-spec",
-      "inputTokens": 1389,
-      "outputTokens": 52,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "api-spec",
-      "inputTokens": 1417,
-      "outputTokens": 184,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "user-story",
-      "inputTokens": 1281,
-      "outputTokens": 400,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "user-story",
-      "inputTokens": 1292,
-      "outputTokens": 127,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "feature-list",
-      "inputTokens": 1146,
-      "outputTokens": 90,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "feature-list",
-      "inputTokens": 1136,
+      "inputTokens": 2795,
       "outputTokens": 7,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
-      "docType": "screen-list",
-      "inputTokens": 1432,
-      "outputTokens": 470,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "screen-list",
-      "inputTokens": 1397,
-      "outputTokens": 7,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "ia",
-      "inputTokens": 1138,
-      "outputTokens": 127,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "ia",
-      "inputTokens": 1221,
-      "outputTokens": 208,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "flowchart",
-      "inputTokens": 1404,
-      "outputTokens": 481,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "flowchart",
-      "inputTokens": 1333,
+      "docType": "wireframe",
+      "inputTokens": 1435,
       "outputTokens": 68,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
-      "docType": "storyboard",
-      "inputTokens": 1337,
-      "outputTokens": 361,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "storyboard",
-      "inputTokens": 1381,
-      "outputTokens": 89,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wireframe",
-      "inputTokens": 1161,
-      "outputTokens": 211,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wireframe",
-      "inputTokens": 1193,
-      "outputTokens": 125,
+      "docType": "wbs",
+      "inputTokens": 3887,
+      "outputTokens": 406,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
       "docType": "wbs",
-      "inputTokens": 1079,
-      "outputTokens": 143,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "database",
-      "inputTokens": 21352,
-      "outputTokens": 689,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "database",
-      "inputTokens": 1351,
-      "outputTokens": 270,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "database",
-      "inputTokens": 1380,
-      "outputTokens": 179,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "prd",
-      "inputTokens": 1090,
-      "outputTokens": 177,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "user-story",
-      "inputTokens": 1229,
-      "outputTokens": 87,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "user-story",
-      "inputTokens": 1257,
-      "outputTokens": 73,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "feature-list",
-      "inputTokens": 1298,
-      "outputTokens": 441,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "feature-list",
-      "inputTokens": 1363,
-      "outputTokens": 199,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "screen-list",
-      "inputTokens": 2018,
-      "outputTokens": 734,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "screen-list",
-      "inputTokens": 1831,
-      "outputTokens": 7,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "ia",
-      "inputTokens": 1647,
-      "outputTokens": 656,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "ia",
-      "inputTokens": 1171,
+      "inputTokens": 1547,
       "outputTokens": 65,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
-      "docType": "flowchart",
-      "inputTokens": 2180,
-      "outputTokens": 1042,
+      "docType": "test-case",
+      "inputTokens": 2626,
+      "outputTokens": 193,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
-      "docType": "flowchart",
-      "inputTokens": 1751,
-      "outputTokens": 99,
+      "docType": "test-case",
+      "inputTokens": 1384,
+      "outputTokens": 104,
       "cachedInputTokens": 0
     },
     {
       "op": "edit-patch",
-      "docType": "storyboard",
-      "inputTokens": 1573,
-      "outputTokens": 536,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "storyboard",
-      "inputTokens": 1485,
+      "docType": "deployment",
+      "inputTokens": 4083,
       "outputTokens": 7,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wireframe",
-      "inputTokens": 1166,
-      "outputTokens": 77,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wireframe",
-      "inputTokens": 1198,
-      "outputTokens": 152,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wbs",
-      "inputTokens": 1257,
-      "outputTokens": 460,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "wbs",
-      "inputTokens": 1265,
-      "outputTokens": 87,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "test-case",
-      "inputTokens": 1094,
-      "outputTokens": 136,
-      "cachedInputTokens": 0
-    },
-    {
-      "op": "edit-patch",
-      "docType": "test-case",
-      "inputTokens": 1099,
-      "outputTokens": 61,
       "cachedInputTokens": 0
     }
   ]

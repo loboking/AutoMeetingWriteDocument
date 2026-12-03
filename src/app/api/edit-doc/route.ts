@@ -5,7 +5,7 @@ import { llmComplete } from '@/lib/llm';
 import { DOCUMENTS } from '@/lib/documentUtils';
 import { applyPatches, type DocPatch } from '@/lib/docPatch';
 import { recordTokenUsage, type TokenOp } from '@/lib/tokenUsage';
-import { sweep, cleanTerms, changeDetail, type SweepAsk, type SweepHit, type LineEdit } from '@/lib/editSweep';
+import { sweep, findHits, cleanTerms, withUnsettled, changeDetail, type SweepAsk, type SweepHit, type LineEdit } from '@/lib/editSweep';
 import type { LLMResult } from '@/lib/llm/types';
 import type { DocType } from '@/types';
 
@@ -24,6 +24,7 @@ interface EditDocBody {
   history?: HistoryMsg[]; // 이전 대화 맥락 (최근 N개)
   title?: string; // 회의 제목(맥락)
   meetingId?: string; // 토큰 기록 연관용(옵션)
+  topicTerms?: string[]; // 바뀐 결정의 주제어(예: "인증 제공자"). 옛 값과 다른 말로 쓴 줄까지 찾는다.
   checkTerms?: string[]; // 다른 문서에서 바뀐 옛 표현(연관 문서 전파 시). 남은 줄을 전부 찾아 판정한다.
   changeDetail?: string; // 원본 문서에서 실제로 바뀐 줄(-/+). 전파 시 새 값 기준.
   sweepOnly?: boolean; // true면 판단·패치 없이 checkTerms 줄만 검토(연관 문서 전파용, 문서 전체를 보내지 않아 저렴)
@@ -40,7 +41,7 @@ function renderHistory(history: HistoryMsg[]): string {
 }
 
 // JSON 블록 안전 추출 (모델이 코드펜스/잡텍스트로 감싸도)
-function parseModelJson(raw: string): { mode?: string; reply?: string; content?: string; patches?: DocPatch[]; checkTerms?: unknown; lines?: LineEdit[]; rewrite?: boolean; needSearch?: boolean; searchQuery?: string } | null {
+function parseModelJson(raw: string): { mode?: string; reply?: string; content?: string; patches?: DocPatch[]; checkTerms?: unknown; topicTerms?: unknown; lines?: LineEdit[]; rewrite?: boolean; needSearch?: boolean; searchQuery?: string } | null {
   let s = raw.trim();
   if (s.startsWith('```')) s = s.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```$/, '').trim();
   // 첫 { 부터 마지막 } 까지
@@ -114,6 +115,7 @@ async function handle(request: NextRequest, userId: string) {
     '★find/after는 반드시 "현재 문서에 글자 그대로 존재하는" 짧고 고유한 문자열이어야 합니다(공백·기호 포함 정확히). 길게 잡지 말고 식별 가능한 최소 길이로.',
     '바꿀 부분이 여러 곳이면 패치를 여러 개 넣으세요. 표/문단 추가는 after+insert 또는 append를 쓰세요.',
     '★수치·일정·이름·범위를 바꾸면 "checkTerms":["이번 변경으로 더 이상 맞지 않게 되는 옛 값"]도 넣으세요(예: 8주→10주면 ["8주","8주차"], 일정이 밀리는 주차도 포함). "베타 테스트"처럼 일반 주제어는 넣지 말고 바뀌는 옛 수치·이름만 넣으세요. 시스템이 문서 전체에서 이 표현이 남은 곳을 모두 찾아 다시 확인합니다. 문체 수정처럼 해당 없으면 생략.',
+    '★미정이던 것을 확정하거나 선택지·방식을 바꾸면 "topicTerms":["그 결정이 다루는 대상을 가리키는 짧은 명사 2~4개"]도 넣으세요. 새 결정 내용이 아니라 대상 이름이고, 현재 문서에 글자 그대로 있는 표현이어야 합니다(예: 로그인 방식 확정 → ["인증 제공자","로그인 방식","게스트"]). 옛 값과 다른 말로 쓴 줄("제공자 미정")을 찾는 데 씁니다. "로그인"·"사용자"처럼 문서 곳곳에 나오는 일반어는 넣지 마세요.',
   ];
 
   // 공통 규칙
@@ -166,12 +168,14 @@ async function handle(request: NextRequest, userId: string) {
     if (res.failed > 0) reply += ` (일부 ${res.failed}곳은 원문에서 찾지 못해 건너뛰었어요)`;
     // 모델이 놓친 관련 위치를 코드로 찾아 확인. 실패해도 패치 결과는 살린다.
     const checkTerms = cleanTerms([...cleanTerms(body.checkTerms), ...cleanTerms(parsed.checkTerms)]);
+    // 주제어는 옛 문서에 실제로 있는 표현만(모델이 새 결정 문구를 주제어로 내는 경우가 있어 걸러낸다)
+    const topicTerms = cleanTerms([...cleanTerms(body.topicTerms), ...cleanTerms(parsed.topicTerms)]).filter((t) => findHits(currentContent, [t]).length);
     let content = res.content;
     let remaining: SweepHit[] = [];
     let swept = 0;
-    if (checkTerms.length) {
+    if (checkTerms.length || topicTerms.length) {
       try {
-        const sw = await sweep(content, checkTerms, `${instruction} → ${parsed.reply ?? ''}`, ask, changeDetail(currentContent, res.content));
+        const sw = await sweep(content, checkTerms, `${instruction} → ${parsed.reply ?? ''}`, ask, changeDetail(currentContent, res.content), withUnsettled(topicTerms));
         ({ content, remaining } = sw);
         swept = sw.applied;
         if (swept) reply += ` 같은 변경이 필요한 ${swept}곳을 문서 전체에서 더 찾아 고쳤어요.`;
@@ -181,15 +185,16 @@ async function handle(request: NextRequest, userId: string) {
       }
     }
     reply += extraNote;
-    return NextResponse.json({ mode: 'edit', reply, content, provider, model, searched, partial: res.failed > 0, checkTerms, swept, remaining: remainingOut(remaining) });
+    return NextResponse.json({ mode: 'edit', reply, content, provider, model, searched, partial: res.failed > 0, checkTerms, topicTerms, swept, remaining: remainingOut(remaining) });
   };
 
   // ── 연관 문서 전파: 옛 표현이 남은 줄만 판정(문서 전체 재생성 대신) ──
   if (sweepOnly) {
     const terms = cleanTerms(body.checkTerms);
-    if (!terms.length) return NextResponse.json({ error: 'sweepOnly에는 checkTerms가 필요합니다.' }, { status: 400 });
+    const topics = cleanTerms(body.topicTerms);
+    if (!terms.length && !topics.length) return NextResponse.json({ error: 'sweepOnly에는 checkTerms가 필요합니다.' }, { status: 400 });
     try {
-      const sw = await sweep(currentContent, terms, instruction, ask, typeof body.changeDetail === 'string' ? body.changeDetail.slice(0, 3000) : '');
+      const sw = await sweep(currentContent, terms, instruction, ask, typeof body.changeDetail === 'string' ? body.changeDetail.slice(0, 3000) : '', withUnsettled(topics));
       if (!sw.applied) return NextResponse.json({ mode: 'chat', reply: `${label}: 바꿀 곳이 없었어요.${remainingNote(sw.remaining)}`, remaining: remainingOut(sw.remaining) });
       return NextResponse.json({ mode: 'edit', reply: `${label}: ${sw.applied}곳을 고쳤어요.${remainingNote(sw.remaining)}`, content: sw.content, swept: sw.applied, remaining: remainingOut(sw.remaining) });
     } catch (e) {

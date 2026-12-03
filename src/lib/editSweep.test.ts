@@ -45,4 +45,21 @@ describe('editSweep', () => {
     expect(prompt).toContain('== 위치: 일정 ==\n[5] | 출시 | 8 주차 |');
     expect(r.content.split('\n')[4]).toBe('| 출시 | 10주차 |');
   });
+
+  it('주제어 줄은 1회차에만 묻고 남은 줄로 세지 않는다', async () => {
+    const doc = ['인증 제공자 미정', '로그인 방식은 이메일·Google', '무관'].join('\n');
+    let calls = 0;
+    const r = await sweep(doc, [], '로그인 확정', async (p) => {
+      calls++;
+      expect(p).toContain('주제어: 인증 제공자, 로그인 방식');
+      return { lines: [{ n: 1, text: '인증 제공자: 이메일·Google' }] };
+    }, '', ['인증 제공자', '로그인 방식']);
+    expect(r).toEqual({ content: '인증 제공자: 이메일·Google\n로그인 방식은 이메일·Google\n무관', applied: 1, remaining: [] });
+    expect(calls).toBe(1);
+  });
+
+  it('한국어 줄을 다른 언어로 바꾼 수정은 버린다', () => {
+    const r = applyLineEdits('인증 제공자 미확정\nKeep english', [{ n: 1, text: 'Внешний поставщик аутентификации' }, { n: 2, text: 'Changed english' }], new Set([1, 2]));
+    expect(r).toEqual({ content: '인증 제공자 미확정\nChanged english', applied: 1 });
+  });
 });

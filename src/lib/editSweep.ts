@@ -25,6 +25,11 @@ export function termRegex(term: string): RegExp {
   return new RegExp(lead + body + tail);
 }
 
+// 결정이 바뀌는 변경(주제어가 있을 때)은 "미정" 류 줄도 모두 후보로 본다. 모델이 고른 주제어와 다른 말로 쓴 줄
+// ("제공자 범위 미정", "게스트 정책에 따라 미정")까지 잡기 위해서다. 관련 여부는 줄 검토 모델이 판단한다.
+export const UNSETTLED = ['미정', '미확정', '확정되지', '확정 필요'];
+export const withUnsettled = (topics: string[]): string[] => (topics.length ? [...new Set([...topics, ...UNSETTLED])] : []);
+
 export function cleanTerms(terms: unknown): string[] {
   if (!Array.isArray(terms)) return [];
   return [...new Set(terms.filter((t): t is string => typeof t === 'string').map((t) => t.trim()).filter((t) => t.length >= 2))].slice(0, 10);
@@ -42,13 +47,22 @@ export function findHits(content: string, terms: string[], only?: Set<number>): 
   return hits;
 }
 
+const HANGUL = /[가-힣]/g;
+// 한국어 줄을 다른 언어로 바꿔 버리는 모델 실수 차단(실측: 줄 하나가 러시아어로 바뀜).
+// 원래 줄에 한글이 있었는데 고친 줄에서 한글 비중이 절반 아래로 떨어지면 버린다. 삭제('')는 허용.
+export function keepsLanguage(before: string, after: string): boolean {
+  if (after === '') return true;
+  const ratio = (x: string) => (x.match(HANGUL)?.length ?? 0) / Math.max(1, x.replace(/\s/g, '').length);
+  return ratio(before) === 0 || ratio(after) >= ratio(before) / 2;
+}
+
 // 줄 단위 교체. 범위 밖·없는 번호는 무시. 빈 문자열이면 그 줄 삭제.
 export function applyLineEdits(content: string, edits: LineEdit[], allowed: Set<number>): { content: string; applied: number } {
   const lines = content.split('\n');
   let applied = 0;
   const byLine = new Map<number, string>();
   for (const e of edits) {
-    if (Number.isInteger(e?.n) && typeof e.text === 'string' && allowed.has(e.n) && lines[e.n - 1] !== e.text) byLine.set(e.n, e.text);
+    if (Number.isInteger(e?.n) && typeof e.text === 'string' && allowed.has(e.n) && lines[e.n - 1] !== e.text && keepsLanguage(lines[e.n - 1], e.text)) byLine.set(e.n, e.text);
   }
   const out: string[] = [];
   lines.forEach((line, i) => {
@@ -87,24 +101,30 @@ const SYSTEM = [
   '일정이 늘거나 줄면 그 일정에 딸린 주차·기간·마일스톤도 함께 맞추세요. 표의 줄이면 표 형식(| 구분)을 그대로 유지하세요.',
   '"== 위치 ==" 줄은 참고용 제목입니다. text에는 줄 번호 [n]이나 위치를 넣지 말고, 문서에 들어갈 원래 줄 내용만 넣으세요.',
   '아래 JSON으로만 응답(설명·코드펜스 없이): {"lines":[{"n":줄번호,"text":"고친 줄 전체"}]}',
+  '"미정"·"미확정"으로 찾은 줄은 이번 변경이 정한 바로 그 대상(같은 기능·정책)이 미정이라고 말할 때만 고치세요. 다른 대상의 미정(예: 다른 기능, 토큰 정책, 공급처)은 절대 건드리지 마세요.',
+  '"주제어"로 찾은 줄은 옛 표현이 없어도 이번 변경 전 상태(예: 미정·검토 중·다른 선택지)를 말하고 있으면 기준 변경에 맞게 고치고, 이미 맞거나 다른 이야기면 내지 마세요.',
+  '고친 줄은 원래 줄과 같은 언어(한국어 문서면 한국어)로 쓰세요.',
   'JSON 문자열 안의 따옴표는 \\"로 이스케이프한다.',
 ].join('\n');
 
 const CHUNK = 120;
 
 // 최대 2회: 1회차는 모든 줄 판정, 2회차는 남겨둔 줄만 다시 확인. 남은 줄은 사용자에게 보여줄 목록으로 반환.
-export async function sweep(content: string, terms: string[], change: string, ask: SweepAsk, detail = ''): Promise<{ content: string; applied: number; remaining: SweepHit[] }> {
+// topics(주제어, 예: "인증 제공자"): 옛 값과 다른 말로 쓴 줄("제공자 미정")을 잡으려고 1회차에만 함께 찾는다.
+// 주제어 줄은 고친 뒤에도 주제어가 남으므로 2회차·남은 줄 집계에서는 뺀다.
+export async function sweep(content: string, terms: string[], change: string, ask: SweepAsk, detail = '', topics: string[] = []): Promise<{ content: string; applied: number; remaining: SweepHit[] }> {
   let applied = 0;
   let only: Set<number> | undefined;
   for (let pass = 0; pass < 2; pass++) {
-    const hits = findHits(content, terms, only);
+    const hits = findHits(content, pass === 0 ? [...terms, ...topics] : terms, only);
     if (!hits.length) return { content, applied, remaining: [] };
     const note = pass === 0 ? '' : '\n이 줄들은 앞선 검토에서 그대로 둔 줄입니다. 정말 이번 변경과 무관한지 한 번 더 확인하세요.';
     let edits: LineEdit[] = [];
     for (let i = 0; i < hits.length; i += CHUNK) {
       const part = hits.slice(i, i + CHUNK);
       const base = detail ? `\n기준 변경(원본에서 실제로 바뀐 줄):\n${detail}` : '';
-      const r = await ask(`이번 변경: ${change}${base}\n옛 표현: ${terms.join(', ')}${note}\n\n줄 목록:\n${renderHits(part)}`, SYSTEM);
+      const topicNote = pass === 0 && topics.length ? `\n주제어: ${topics.join(', ')}` : '';
+      const r = await ask(`이번 변경: ${change}${base}\n옛 표현: ${terms.join(', ') || '(없음)'}${topicNote}${note}\n\n줄 목록:\n${renderHits(part)}`, SYSTEM);
       // 모델이 줄 번호 "[n] "를 본문에 따라 쓰는 경우 제거
       if (Array.isArray(r?.lines)) edits = edits.concat(r.lines.map((e) => (typeof e?.text === 'string' ? { ...e, text: e.text.replace(/^\[\d+\]\s*/, '') } : e)));
     }

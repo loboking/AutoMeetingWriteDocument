@@ -2,7 +2,7 @@
 // 항목마다: ① 지목된 문서를 /api/edit-doc로 수정 → ② 옛 표현(checkTerms)이 남은 다른 문서를 줄 단위로 고침(sweepOnly).
 // 바뀐 문서는 모두 이전 버전을 'dev-sync' 이력으로 남긴다. DocAssistant의 수정·전파와 같은 API를 쓴다.
 import { DOCUMENTS } from '@/lib/documentUtils';
-import { changeDetail, findHits } from '@/lib/editSweep';
+import { changeDetail, findHits, withUnsettled } from '@/lib/editSweep';
 import type { DevChange } from '@/lib/devHandoff';
 import type { DocType } from '@/types';
 
@@ -10,6 +10,7 @@ export interface EditDocResult {
   mode?: string;
   content?: string;
   checkTerms?: string[];
+  topicTerms?: string[];
   reply?: string;
   error?: string;
 }
@@ -44,24 +45,29 @@ export async function applyDevChanges(changes: DevChange[], deps: DevSyncDeps, m
     // 문서를 지목하지 않았으면 PRD부터(PRD에서 바뀐 표현이 다른 문서로 전파된다)
     const targets = (c.docs.length ? c.docs : (['prd'] as DocType[])).filter((t) => deps.getDoc(t).trim());
     let reply = '';
+    // 앞 문서에서 나온 옛 표현·주제어를 다음 지목 문서에도 넘긴다(두 번째 문서에서 다른 말로 쓴 줄도 잡게)
+    const acc = { terms: [] as string[], topics: [] as string[] };
     for (const t of targets) {
       deps.onProgress?.(`${c.title} → ${title(t)} 수정 중`);
       const before = deps.getDoc(t);
-      const r = await deps.editDoc({ docType: t, currentContent: before, instruction, title: meeting.title, meetingId: meeting.id });
+      const r = await deps.editDoc({ docType: t, currentContent: before, instruction, checkTerms: acc.terms, topicTerms: acc.topics, title: meeting.title, meetingId: meeting.id });
       reply = r.reply || r.error || reply;
       if (r.mode !== 'edit' || typeof r.content !== 'string' || r.content.trim() === before.trim()) continue;
       deps.saveDoc(t, before, r.content, note);
       changed.push(t);
-      // 옛 표현이 남은 다른 문서는 그 줄만 고친다
+      // 옛 표현(또는 바뀐 결정의 주제어)이 있는 다른 문서는 그 줄만 고친다
       const terms = (r.checkTerms ?? []).filter(Boolean);
-      if (!terms.length) continue;
+      const topics = (r.topicTerms ?? []).filter(Boolean);
+      acc.terms = [...new Set([...acc.terms, ...terms])];
+      acc.topics = [...new Set([...acc.topics, ...topics])];
+      if (!terms.length && !topics.length) continue;
       const detail = changeDetail(before, r.content);
       for (const d of DOCUMENTS.map((x) => x.key)) {
         if (d === t || targets.includes(d)) continue;
         const cur = deps.getDoc(d);
-        if (!findHits(cur, terms).length) continue;
+        if (!findHits(cur, [...terms, ...withUnsettled(topics)]).length) continue;
         deps.onProgress?.(`${c.title} → ${title(d)} 관련된 곳 고치는 중`);
-        const s = await deps.editDoc({ docType: d, currentContent: cur, instruction: `${title(t)} 문서에서 바뀜: ${instruction}`, checkTerms: terms, changeDetail: detail, sweepOnly: true, title: meeting.title, meetingId: meeting.id });
+        const s = await deps.editDoc({ docType: d, currentContent: cur, instruction: `${title(t)} 문서에서 바뀜: ${instruction}`, checkTerms: terms, topicTerms: topics, changeDetail: detail, sweepOnly: true, title: meeting.title, meetingId: meeting.id });
         if (s.mode === 'edit' && typeof s.content === 'string' && s.content !== cur) {
           deps.saveDoc(d, cur, s.content, note);
           if (!changed.includes(d)) changed.push(d);

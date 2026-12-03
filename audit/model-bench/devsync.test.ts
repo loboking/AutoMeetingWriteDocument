@@ -43,17 +43,20 @@ it('devsync', async () => {
     if (fs.existsSync(f)) docs[d.key] = fs.readFileSync(f, 'utf8');
   }
   const log: string[] = [];
+  const calls: unknown[] = [];
   const t0 = Date.now();
   const reports = await applyDevChanges(parseChanges(CHANGES_MD), {
     getDoc: (t) => docs[t] ?? '',
     saveDoc: (t, _before, after) => { docs[t] = after; },
     editDoc: async (body) => {
       const res = await editDocRoute(new NextRequest('http://localhost/api/edit-doc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
-      return res.json();
+      const j = await res.json();
+      calls.push({ docType: body.docType, sweepOnly: !!body.sweepOnly, mode: j.mode, checkTerms: j.checkTerms, topicTerms: j.topicTerms, reply: j.reply });
+      return j;
     },
     onProgress: (m) => log.push(m),
   }, { id: 'bench', title: '신규 모바일 식단 기록 앱 킥오프' });
   for (const [t, c] of Object.entries(docs)) fs.writeFileSync(path.join(out, `${t}.md`), c!);
-  fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ seconds: (Date.now() - t0) / 1000, reports, log, usageLog }, null, 2));
+  fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ seconds: (Date.now() - t0) / 1000, reports, calls, log, usageLog }, null, 2));
   expect(reports).toHaveLength(2);
 }, 3_600_000);

@@ -6,7 +6,7 @@ import { useMeetingStore, type ChatMsg } from '@/store/meetingStore';
 import { authedFetch } from '@/lib/authFetch';
 import { docTypeToField, DOCUMENTS, getAllDependents } from '@/lib/documentUtils';
 import { diffLines, diffStats, collapseUnchanged } from '@/lib/lineDiff';
-import { findHits, changeDetail } from '@/lib/editSweep';
+import { findHits, changeDetail, withUnsettled } from '@/lib/editSweep';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DocType, DocVersionSource } from '@/types';
@@ -53,10 +53,10 @@ export default function DocAssistant() {
   // 진행 단계 표시(경과 시간 기반) — 2분 걸려도 멈춘 느낌 안 들게
   const [progressMsg, setProgressMsg] = useState('생각하는 중...');
   // 제안된 수정본 (diff 미리보기 → 적용 대기). 휘발성 UI 상태라 영속 안 함.
-  const [proposal, setProposal] = useState<{ docType: DocType; before: string; after: string; instruction: string; checkTerms: string[] } | null>(null);
+  const [proposal, setProposal] = useState<{ docType: DocType; before: string; after: string; instruction: string; checkTerms: string[]; topicTerms: string[] } | null>(null);
   // 적용 후 "연관 문서도 갱신" 제안 (사용자 클릭 시 regenerateDocs). 휘발성.
   // checkTerms가 있으면 옛 표현이 남은 문서만 줄 단위로 고치고, 없으면 기존처럼 하위 문서를 재생성한다.
-  const [cascade, setCascade] = useState<{ from: DocType; targets: DocType[]; instruction: string; checkTerms: string[]; detail: string } | null>(null);
+  const [cascade, setCascade] = useState<{ from: DocType; targets: DocType[]; instruction: string; checkTerms: string[]; topicTerms: string[]; detail: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // 진행 중 요청 취소용(ESC). textarea 포커스 시에만 취소 허용.
@@ -169,7 +169,7 @@ export default function DocAssistant() {
           addMsg({ role: 'assistant', text: data.reply || '이미 반영돼 있어 바뀐 내용이 없어요.' });
           return;
         }
-        setProposal({ docType: targetDoc, before: targetContent, after, instruction, checkTerms: Array.isArray(data.checkTerms) ? data.checkTerms : [] });
+        setProposal({ docType: targetDoc, before: targetContent, after, instruction, checkTerms: Array.isArray(data.checkTerms) ? data.checkTerms : [], topicTerms: Array.isArray(data.topicTerms) ? data.topicTerms : [] });
         addMsg({ role: 'assistant', text: (data.reply || '수정안을 만들었어요. 아래 변경 내용을 확인하고 적용하세요.') + remainingText(data.remaining) });
         return;
       }
@@ -229,13 +229,13 @@ export default function DocAssistant() {
     setProposal(null);
 
     // 옛 표현이 남은 다른 문서가 있으면 그 문서들만 줄 단위로 고치자고 제안(의존 관계와 무관하게 전체 문서 검색).
-    if (proposal.checkTerms.length) {
+    if (proposal.checkTerms.length || proposal.topicTerms.length) {
       const targets = DOCUMENTS.map((d) => d.key).filter((d) => {
         if (d === changed) return false;
         const text = (currentMeeting[docTypeToField(d) as keyof typeof currentMeeting] as string | undefined) ?? '';
-        return findHits(text, proposal.checkTerms).length > 0;
+        return findHits(text, [...proposal.checkTerms, ...withUnsettled(proposal.topicTerms)]).length > 0;
       });
-      if (targets.length) setCascade({ from: changed, targets, instruction: proposal.instruction, checkTerms: proposal.checkTerms, detail: changeDetail(proposal.before, proposal.after) });
+      if (targets.length) setCascade({ from: changed, targets, instruction: proposal.instruction, checkTerms: proposal.checkTerms, topicTerms: proposal.topicTerms, detail: changeDetail(proposal.before, proposal.after) });
       return;
     }
 
@@ -247,7 +247,7 @@ export default function DocAssistant() {
         return !!(currentMeeting[f] as string | undefined)?.trim();
       });
       if (dependents.length > 0) {
-        setCascade({ from: changed, targets: dependents, instruction: proposal.instruction, checkTerms: [], detail: '' });
+        setCascade({ from: changed, targets: dependents, instruction: proposal.instruction, checkTerms: [], topicTerms: [], detail: '' });
       }
     }
   };
@@ -256,7 +256,7 @@ export default function DocAssistant() {
     if (!cascade || !currentMeeting || isGenerating || busy) return;
     const targets = cascade.targets;
     setCascade(null);
-    if (cascade.checkTerms.length) return propagateLines(cascade.from, targets, cascade.instruction, cascade.checkTerms, cascade.detail);
+    if (cascade.checkTerms.length || cascade.topicTerms.length) return propagateLines(cascade.from, targets, cascade.instruction, cascade.checkTerms, cascade.topicTerms, cascade.detail);
     addMsg({
       role: 'assistant',
       text: `🔄 ${targets.map(docTitle).join(' · ')} ${targets.length}개를 의존 순서대로 갱신 중이에요...`,
@@ -271,7 +271,7 @@ export default function DocAssistant() {
   };
 
   // 다른 문서의 옛 표현 줄만 고친다(재생성 아님 → 사용자가 직접 고친 내용 유지). 이전 버전은 히스토리에 남김.
-  const propagateLines = async (from: DocType, targets: DocType[], instruction: string, checkTerms: string[], detail: string) => {
+  const propagateLines = async (from: DocType, targets: DocType[], instruction: string, checkTerms: string[], topicTerms: string[], detail: string) => {
     if (!currentMeeting) return;
     const meeting = currentMeeting;
     setBusy(true);
@@ -284,7 +284,7 @@ export default function DocAssistant() {
         const res = await authedFetch('/api/edit-doc', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ docType: d, currentContent: before, instruction: `${docTitle(from)} 문서에서 바뀜: ${instruction}`, checkTerms, changeDetail: detail, sweepOnly: true, title: meeting.title, meetingId: meeting.id }),
+          body: JSON.stringify({ docType: d, currentContent: before, instruction: `${docTitle(from)} 문서에서 바뀜: ${instruction}`, checkTerms, topicTerms, changeDetail: detail, sweepOnly: true, title: meeting.title, meetingId: meeting.id }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.mode === 'edit' && typeof data.content === 'string') {
@@ -446,8 +446,8 @@ export default function DocAssistant() {
                   <div className="rounded-lg border border-amber-400/40 bg-amber-50 p-3 dark:bg-amber-950/20">
                     <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                       <GitBranch className="h-3.5 w-3.5" />
-                      {cascade.checkTerms.length
-                        ? `옛 표현(${cascade.checkTerms.join(', ')})이 남은 다른 문서 ${cascade.targets.length}개`
+                      {cascade.checkTerms.length || cascade.topicTerms.length
+                        ? `옛 표현·관련 주제(${[...cascade.checkTerms, ...cascade.topicTerms].join(', ')})가 있는 다른 문서 ${cascade.targets.length}개`
                         : `${docTitle(cascade.from)} 변경으로 영향받는 문서 ${cascade.targets.length}개`}
                     </div>
                     <p className="mb-2 text-xs text-muted-foreground">
@@ -456,7 +456,7 @@ export default function DocAssistant() {
                     <div className="flex gap-2">
                       <Button size="sm" className="flex-1 gap-1" onClick={runCascade} disabled={isGenerating || busy}>
                         {isGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                        {cascade.checkTerms.length ? '관련된 곳만 고치기' : '순서대로 모두 갱신'}
+                        {cascade.checkTerms.length || cascade.topicTerms.length ? '관련된 곳만 고치기' : '순서대로 모두 갱신'}
                       </Button>
                       <Button size="sm" variant="outline" className="flex-1" onClick={() => setCascade(null)}>
                         나중에
