@@ -199,14 +199,22 @@ class _WebShellState extends State<WebShell> {
     // 알림에서 끝낸 경우 녹음 화면이 위에 떠 있을 수 있다 → 웹 화면으로 돌아온 뒤 업로드
     Navigator.of(context).popUntil((r) => r.isFirst);
     _pendingUpload = path;
-    await _web.runJavaScript(
-      'window.__mdOpenUpload && window.__mdOpenUpload()',
-    );
+    // 로그인 전이면 업로드 칸이 없다 → 로그인부터 안내(녹음은 앱에 저장돼 있음)
+    final loggedOut = await _web
+        .runJavaScriptReturningResult('!!document.querySelector("input[type=password]")')
+        .then((r) => r == true || r.toString() == 'true', onError: (_) => false);
+    if (!loggedOut) {
+      await _web.runJavaScript('window.__mdOpenUpload && window.__mdOpenUpload()');
+    }
     messenger.currentState?.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
         content: Text(
-          Platform.isAndroid ? '녹음을 저장했습니다. 파일 업로드 칸을 누르면 방금 녹음이 바로 올라갑니다.' : '녹음을 저장했습니다. 파일 업로드 칸 → 파일 선택 → 나의 iPad → MeetingDocs → recordings에서 고르세요.',
+          loggedOut
+              ? '녹음을 앱에 저장했습니다. 로그인한 뒤 회의록 → 파일 업로드에서 방금 녹음을 고르면 회의록이 만들어집니다.'
+              : Platform.isAndroid
+              ? '녹음을 저장했습니다. 파일 업로드 칸을 누르면 방금 녹음이 바로 올라갑니다.'
+              : '녹음을 저장했습니다. 파일 업로드 칸 → 파일 선택 → 나의 iPad → MeetingDocs → recordings에서 고르세요.',
         ),
       ),
     );

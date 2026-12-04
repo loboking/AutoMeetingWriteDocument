@@ -66,7 +66,13 @@ String stamp(DateTime d) =>
     '${d.year}${two(d.month)}${two(d.day)}_${two(d.hour)}${two(d.minute)}${two(d.second)}';
 String clock(Duration d) =>
     '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
-String fileLabel(File f) => f.uri.pathSegments.last;
+// 회의_20261204_232057.m4a → "12월 4일 23:20 회의" (형식이 다르면 파일 이름 그대로)
+String fileLabel(File f) {
+  final name = f.uri.pathSegments.last;
+  final m = RegExp(r'(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})').firstMatch(name);
+  if (m == null) return name;
+  return '${int.parse(m[2]!)}월 ${int.parse(m[3]!)}일 ${m[4]}:${m[5]} 회의';
+}
 String sizeLabel(File f) =>
     '${(f.lengthSync() / 1024 / 1024).toStringAsFixed(1)}MB';
 
@@ -109,7 +115,7 @@ class _RecorderPageState extends State<RecorderPage> {
     setState(() {
       if (!playing) _playing = null;
       _state = s.state;
-      _elapsed = s.elapsed;
+      _elapsed = s.state == 'idle' ? Duration.zero : s.elapsed; // 끝난 뒤엔 0으로
       _error ??= s.state == 'idle' ? s.error : null;
       _files = files;
     });
