@@ -57,6 +57,17 @@
 .search input { background: #fff; height: 44px; padding-left: 40px; }
 .listToolbar select { height: 44px; padding: 0 32px 0 13px; border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--muted-foreground); font-size: 13px; min-width: 0; }
 .resultCount { font-size: 12px; color: var(--muted-foreground); margin: 0 0 16px; }
+.resultCount button { margin-left: 6px; text-decoration: underline; }
+.sectionHeading select { height: 36px; padding: 0 28px 0 11px; border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--muted-foreground); font-size: 12px; }
+/* 접힌 검색: 36px 아이콘 버튼 → 포커스 시 펼침 */
+.searchInline { margin-left: auto; display: flex; align-items: center; position: relative; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 9px; background: #fff; cursor: text; transition: width .22s ease; overflow: hidden; }
+.searchInline > svg { position: absolute; left: 9px; color: var(--muted-foreground); pointer-events: none; }
+.searchInline input { width: 100%; height: 100%; padding: 0 10px 0 34px; border: 0; background: transparent; font-size: 13px; outline: none; opacity: 0; transition: opacity .15s; }
+.searchInline:focus-within { width: min(320px, 55vw); border-color: var(--ring); }
+.searchInline:focus-within input { opacity: 1; }
+.searchInline[data-active]:not(:focus-within) { border-color: #5b704e; }
+.searchInline[data-active]:not(:focus-within) > svg { color: #5b704e; }
+@media (prefers-reduced-motion: reduce) { .searchInline, .searchInline input { transition: none; } }
 .noteList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .noteRow { display: flex; align-items: center; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: #fff; transition: border-color .15s; }
 .noteRow:hover { border-color: #aab99d; }

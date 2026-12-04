@@ -8,9 +8,9 @@ import {
   CheckCircle2, Loader2, AlertCircle, ShieldCheck, AlertTriangle, Search, FileUp, ArrowUpRight, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import styles from '@/styles/workspace.module.css';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -409,9 +409,14 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
           <button onClick={() => startNote('text')}><FileText size={21} aria-hidden="true" /><span><strong>텍스트 입력</strong><small>작성해 둔 메모로</small></span><ArrowUpRight size={17} aria-hidden="true" /></button>
         </div>
       </section>
-      <div className={styles.sectionHeading}><h2>모아둔 회의록</h2><span>{sortedNotes.length}</span></div>
-      <div className={styles.listToolbar}>
-        <div className={styles.search}><Search size={17} aria-hidden="true" /><Input value={query} onChange={e => setQuery(e.target.value)} placeholder="제목이나 내용으로 검색" aria-label="회의록 검색" /></div>
+      {/* 검색은 제목 옆 아이콘으로 접혀 있다가 누르면 펼쳐진다. Enter·Esc·바깥 클릭이면 다시 접힘(검색어는 아래 결과 줄에 남음) */}
+      <div className={styles.sectionHeading}>
+        <h2>모아둔 회의록</h2><span>{sortedNotes.length}</span>
+        <label className={styles.searchInline} data-active={!!query || undefined}>
+          <Search size={17} aria-hidden="true" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="제목이나 내용으로 검색" aria-label="회의록 검색"
+            onKeyDown={e => { if (e.key === 'Escape') setQuery(''); if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
+        </label>
         <select value={sort} onChange={e => setSort(e.target.value)} aria-label="회의록 정렬"><option value="newest">최신순</option><option value="oldest">오래된순</option></select>
       </div>
 
@@ -484,7 +489,7 @@ export function MeetingNotePanel({ onViewComposite }: MeetingNotePanelProps) {
             </Alert>
           )}
 
-          {query && <p className={styles.resultCount} role="status">검색 결과 {visibleNotes.length}개</p>}
+          {query && <p className={styles.resultCount} role="status">&lsquo;{query}&rsquo; 검색 결과 {visibleNotes.length}개 <button type="button" onClick={() => setQuery('')}>초기화</button></p>}
           {visibleNotes.length === 0 ? <div className={styles.emptyLibrary}><Search size={28} aria-hidden="true" /><h2>검색 결과가 없어요</h2><p>다른 검색어를 입력하거나 전체 회의록을 확인하세요.</p><Button variant="outline" onClick={() => setQuery('')}>검색 초기화</Button></div> : (
             <div className={styles.noteList}>
               {visibleNotes.map(note => {
