@@ -80,7 +80,7 @@ class _WebShellState extends State<WebShell> {
     final p = _web.platform;
     if (p is AndroidWebViewController) {
       p.setMediaPlaybackRequiresUserGesture(false);
-      p.setOnShowFileSelector((_) => _pickFile());
+      p.setOnShowFileSelector((params) => _pickFile(params.acceptTypes));
     }
     Recorder.recover().then((n) {
       if (n > 0) {
@@ -111,9 +111,11 @@ class _WebShellState extends State<WebShell> {
   }
 
   // 웹의 파일 업로드: 녹음 직후면 그 파일을 바로, 아니면 앱 녹음 목록과 다른 파일 선택
-  Future<List<String>> _pickFile() async {
+  Future<List<String>> _pickFile(List<String> accept) async {
     final pending = _pendingUpload;
-    if (pending != null) {
+    // 방금 녹음은 음성을 받는 칸(회의록 업로드)에만 넘긴다. CHANGES.md 같은 다른 칸엔 넘기지 않음.
+    final takesAudio = accept.isEmpty || accept.any((t) => t.contains('m4a') || t.contains('audio'));
+    if (pending != null && takesAudio) {
       _pendingUpload = null;
       return [Uri.file(pending).toString()];
     }
