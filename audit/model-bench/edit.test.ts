@@ -47,6 +47,7 @@ it('edit', async () => {
       ...c, status: res.status, mode: j.mode, rewritten: !!j.rewritten, searched: !!j.searched, partial: !!j.partial,
       changed: typeof j.content === 'string' && j.content !== currentContent, docChars: currentContent.length,
       seconds: (Date.now() - t0) / 1000, calls,
+      ...(process.env.EDIT_SAVE_TEXT ? { reply: j.reply, content: j.content } : {}), // 품질 확인용(용량 커서 기본은 끔)
     });
     fs.writeFileSync(path.resolve(process.env.EDIT_OUT!), JSON.stringify(results, null, 2));
   }

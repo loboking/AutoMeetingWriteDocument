@@ -231,7 +231,9 @@ async function handle(request: NextRequest, userId: string) {
       maxRetries: 1,
     });
 
-    const p1 = parseModelJson(r1.text ?? '');
+    // 수정 JSON이 깨지면(따옴표 누락 등) 원문 JSON을 채팅에 띄우지 말고 아래 패치 재요청으로 넘긴다.
+    const p1 = parseModelJson(r1.text ?? '')
+      ?? (/"mode"\s*:\s*"edit"/.test(r1.text ?? '') ? { mode: 'edit', reply: '수정했습니다.' } : null);
     // r1은 판단 호출. chat이면 chat, edit이면 부분수정 시도로 기록(rewrite/research는 아래서 별도 기록).
     logTokens(p1?.mode === 'edit' && !p1.rewrite && !p1.needSearch ? 'edit-patch' : 'chat', r1);
     if (!p1 || !p1.reply) {
@@ -294,7 +296,9 @@ async function handle(request: NextRequest, userId: string) {
           enableWebSearch: true,
         });
         logTokens('research', r2);
-        researchFacts = (r2.text ?? '').trim();
+        // 검색 도구가 없는 모델의 답은 기억으로 쓴 것이라 '확인된 사실'로 넘기지 않는다.
+        // ponytail: 이 경우 호출 1번(약 2원)이 버려진다. 검색 없는 모델이 기본이 되면 호출 전에 건너뛰기.
+        if (r2.webSearched) researchFacts = (r2.text ?? '').trim();
       } catch (e2) {
         console.error('[edit-doc] 검색 실패 → 검색없이 진행:', e2 instanceof Error ? e2.message : e2);
       }
@@ -319,7 +323,7 @@ async function handle(request: NextRequest, userId: string) {
       logTokens(researchFacts ? 'research' : 'edit-patch', r3);
       const p3 = parseModelJson(r3.text ?? '');
       if (p3) {
-        const note = p1.needSearch && !researchFacts ? ' (실시간 검색은 일시적으로 건너뛰었어요)' : '';
+        const note = p1.needSearch && !researchFacts ? ' (실시간 검색 없이 작성했어요. 실제 서비스명·수치는 확인이 필요해요)' : '';
         const resp = await buildEditResponse(p3, r3.provider, r3.model, note, !!researchFacts);
         if (resp) return resp;
         if (p3.reply) return NextResponse.json({ mode: 'chat', reply: p3.reply, provider: r3.provider });

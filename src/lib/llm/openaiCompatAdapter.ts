@@ -93,6 +93,6 @@ export const openaiCompatAdapter: LLMAdapter = {
           reasoningTokens: u.completion_tokens_details?.reasoning_tokens }
       : undefined;
 
-    return { text: extractContent(message), provider: ctx.id, model: response.model || ctx.model, usage };
+    return { text: extractContent(message), provider: ctx.id, model: response.model || ctx.model, usage, webSearched: useWebSearch };
   },
 };
