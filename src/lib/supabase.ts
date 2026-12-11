@@ -5,8 +5,24 @@ import type { Meeting, MeetingNote } from '@/types';
 // 본 모듈의 meetingToRow/rowToMeeting은 MeetingRow로 강타입. 아래 두 함수만 레거시.
 type LegacyMeetingLike = Record<string, unknown>;
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+// Vercel 미리보기(Preview) 환경에는 Supabase 키가 없어 모듈 로드 시
+// "supabaseUrl is required"로 빌드가 실패했다. 키가 없으면 자리표시자 값으로
+// 클라이언트를 만들어 빌드는 통과시키고, 로그인/저장 요청만 실패하게 둔다.
+// 운영(VERCEL_ENV=production)에서는 키 누락을 숨기지 않도록 그대로 에러를 낸다.
+const envUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const envAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+export const isSupabaseConfigured = Boolean(envUrl && envAnonKey);
+
+if (!isSupabaseConfigured) {
+  if (process.env.VERCEL_ENV === 'production') {
+    throw new Error('NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY 가 설정되지 않았습니다.');
+  }
+  console.warn('[supabase] 키가 없어 자리표시자로 초기화합니다. 로그인/저장은 동작하지 않습니다.');
+}
+
+const supabaseUrl = envUrl || 'https://placeholder.supabase.co';
+const supabaseAnonKey = envAnonKey || 'placeholder-anon-key';
 
 // 브라우저 Auth: 세션을 localStorage에 저장하고 자동 갱신.
 // detectSessionInUrl은 매직링크/소셜용인데 MVP는 비번 로그인이라 끔.
